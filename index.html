@@ -108,6 +108,9 @@ tr.cur td{background:rgba(139,124,255,.12)}
 .spstats span{display:block;font-size:12.5px;color:var(--soft)}
 .ct{font:600 13px "JetBrains Mono",monospace;color:var(--soft);margin:14px 0 4px}
 .chart.sm{height:200px}
+.sform{display:grid;gap:12px;margin-top:8px}.sform label{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+.sform input{font:16px Inter,system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink)}
+.sform input:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
 .kpis{margin-bottom:16px}.krow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.krow+.krow{margin-top:12px}.mtitle{font-size:18px;margin:0 0 10px}.mtitle span{color:var(--soft);font-weight:500;font-size:14px}.mtitle+.krow{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:600px){.krow{gap:8px}.kpis .kpi{padding:12px}.kpi .num{font-size:18px}.kpi .l{font-size:12px}}.kpis .kpi{margin:0}
 .kpi{padding:16px 18px;margin:0}
 .kpi .num{font-size:28px;font-weight:700;line-height:1.1}
@@ -222,6 +225,16 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <div class="row" style="margin-top:12px">
       <button id="clear">Effacer mes données importées</button>
     </div>
+  </details>
+  <details id="syncBox" hidden>
+    <summary>Synchro automatique Garmin</summary>
+    <p class="note">Ton serveur (Cloudflare Worker) récupère tes séances Garmin toutes les 3 h. Colle ici son adresse et ton code secret : l'app se met à jour à chaque ouverture.</p>
+    <form id="syncForm" class="sform">
+      <label>Adresse du serveur<input id="syncUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://recap-sync.xxx.workers.dev" required></label>
+      <label>Code secret<input id="syncTok" type="password" autocomplete="off" minlength="16" required></label>
+      <div class="row"><button class="pri" type="submit">Enregistrer et synchroniser</button><button type="button" id="syncNow">Synchroniser maintenant</button><button type="button" id="syncOff">Désactiver</button></div>
+    </form>
+    <p class="note" id="syncState"></p>
   </details>
   <div class="msg" id="msg" role="status"></div>
 </section>
@@ -672,6 +685,57 @@ $('clear').addEventListener('click',async()=>{
 let lastW=0,raf=0;
 const rz=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w===lastW)return;lastW=w;
   cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(weeks.length)drawCharts()})});rz.observe($('hoursChart'));
+
+// ---------- Synchro automatique (serveur Cloudflare Worker) ----------
+const SK='recap-sync-v1';
+function syncCfg(){try{const c=JSON.parse(localStorage.getItem(SK)||'null');return c&&c.url&&c.token?c:null}catch(e){return null}}
+function setSyncCfg(c){try{c?localStorage.setItem(SK,JSON.stringify(c)):localStorage.removeItem(SK)}catch(e){}}
+// Activité renvoyée par le serveur -> format de l'app (même id qu'un import CSV Garmin : pas de doublon)
+function fromServer(x){
+  if(!x||typeof x!=='object')return null;
+  const d=parseDate(String(x.local||''),false),sec=+x.sec;if(!d||!(sec>0)||sec>86400*3)return null;
+  const type=String(x.type||'').slice(0,60),sport=sportOf(type.replace(/_/g,' '));const km=Math.max(0,+x.m||0)/1000;
+  return {id:sport+'@'+d.getTime(),src:'Garmin',start:d.getTime(),sport,type,name:(String(x.name||'')||SP[sport].n).slice(0,120),sec:Math.round(sec),km:+km.toFixed(3)};
+}
+let syncing=false;
+async function cloudSync(force){
+  const c=syncCfg();if(!c||syncing)return;syncing=true;
+  const st=t=>{$('syncState').textContent=t};
+  try{
+    const base=c.url.replace(/\/+$/,''),h={Authorization:'Bearer '+c.token};
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
+    if(force){st('Synchro Garmin en cours…');const r=await fetch(base+'/api/sync',{method:'POST',headers:h,signal:ctl.signal});if(r.status===401)throw new Error('code secret refusé');}
+    // on relit depuis le mois précédant la dernière synchro (rattrape les séances arrivées en retard)
+    let since='';if(c.last){const d=new Date(c.last);d.setDate(1);d.setMonth(d.getMonth()-1);since=d.getFullYear()+'-'+pad(d.getMonth()+1)}
+    const r=await fetch(base+'/api/activities'+(since?'?since='+since:''),{headers:h,signal:ctl.signal});clearTimeout(tm);
+    if(r.status===401)throw new Error('code secret refusé');
+    if(!r.ok)throw new Error('serveur HTTP '+r.status);
+    const body=await r.json(),list=(Array.isArray(body.acts)?body.acts:[]).map(fromServer).filter(Boolean);
+    const baseActs=isDemo?[]:acts,before=new Map(baseActs.map(a=>[a.id,a.km]));
+    const merged=dedupe([...baseActs,...list]),changed=Object.keys(byWeek(merged.filter(a=>before.get(a.id)!==a.km)));
+    const n=merged.length-baseActs.length;
+    if(changed.length||isDemo&&merged.length){acts=merged;isDemo=false;await save(acts,changed).catch(()=>{});render(!n?false:true)}
+    c.last=Date.now();setSyncCfg(c);
+    const s=body.state||{},when=s.lastSync?new Date(s.lastSync):null;
+    st(`Dernière synchro serveur : ${when?when.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'jamais'}`+(s.backfillDone===false?' · historique en cours de récupération':'')+(s.lastError?` · ⚠ ${s.lastError}`:'')+` · ${n} nouvelle${n>1?'s':''} séance${n>1?'s':''}`);
+    if(n)msg(`Synchro Garmin : ${n} nouvelle${n>1?'s':''} séance${n>1?'s':''}.`);
+  }catch(e){st('Synchro impossible : '+(e.name==='AbortError'?'délai dépassé':e.message)+'. Tes données déjà importées restent disponibles.')}
+  finally{syncing=false}
+}
+if(!window.claude){
+  $('syncBox').hidden=false;
+  const c=syncCfg();if(c){$('syncUrl').value=c.url;$('syncTok').value=c.token;$('syncState').textContent='Synchro active.'}
+  $('syncForm').addEventListener('submit',e=>{e.preventDefault();
+    const url=$('syncUrl').value.trim(),token=$('syncTok').value.trim();
+    if(!/^https:\/\//.test(url)){$('syncState').textContent='L\'adresse doit commencer par https://';return}
+    setSyncCfg({url,token,last:0});cloudSync(true)});
+  $('syncNow').addEventListener('click',()=>cloudSync(true));
+  $('syncOff').addEventListener('click',()=>{setSyncCfg(null);$('syncUrl').value='';$('syncTok').value='';$('syncState').textContent='Synchro désactivée (tes séances restent dans l\'app).'});
+  let lastAuto=0;
+  const auto=()=>{if(document.visibilityState==='visible'&&Date.now()-lastAuto>10*60000){lastAuto=Date.now();cloudSync(false)}};
+  document.addEventListener('visibilitychange',auto);
+  setTimeout(auto,300);
+}
 
 const local=lsGet();
 if(local.length){acts=local;isDemo=false}else{acts=demo();isDemo=true}
