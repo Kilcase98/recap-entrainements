@@ -42,6 +42,7 @@ export default {
       if (url.pathname === '/api/sync' && req.method === 'POST') {
         return json(await sync(env));
       }
+      if (url.pathname.startsWith('/api/off/') && req.method === 'GET') return json(...await off(url));
       if (url.pathname === '/api/debug' && req.method === 'GET') {
         // Pour vérifier le format renvoyé par Garmin : clés et types de la 1re activité (sans les valeurs)
         const tok = await token(env);
@@ -60,6 +61,31 @@ export default {
     ctx.waitUntil(sync(env).catch(e => console.log('sync error', e && e.message)));
   },
 };
+
+// Open Food Facts via le serveur (l'appel direct depuis Safari est bloqué). Réponses gardées 24 h dans le cache Cloudflare.
+const OFF = 'https://world.openfoodfacts.org', OFF_F = 'code,product_name,product_name_fr,brands,nutriments,serving_quantity';
+async function off(url) {
+  let target;
+  if (url.pathname === '/api/off/product') {
+    const code = (url.searchParams.get('code') || '').replace(/\D/g, '');
+    if (code.length < 8 || code.length > 14) return [{ error: 'code invalide' }, 400];
+    target = `${OFF}/api/v2/product/${code}.json?fields=${OFF_F}`;
+  } else if (url.pathname === '/api/off/search') {
+    const q = (url.searchParams.get('q') || '').trim().slice(0, 80);
+    if (!q) return [{ error: 'recherche vide' }, 400];
+    target = `${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=25&lc=fr&cc=fr&fields=${OFF_F}`;
+  } else return [{ error: 'not found' }, 404];
+  const cache = typeof caches !== 'undefined' ? caches.default : null, key = new Request(target);
+  let r = cache && await cache.match(key);
+  if (!r) {
+    r = await fetch(target, { headers: { 'User-Agent': 'RecapEntrainement/1.0 (usage personnel)', Accept: 'application/json' } });
+    if (!r.ok && r.status !== 404) return [{ error: 'Open Food Facts HTTP ' + r.status }, 502];
+    r = new Response(await r.text(), { status: r.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=86400' } });
+    if (cache && r.ok) await cache.put(key, r.clone());
+  }
+  const body = await r.text();
+  try { return [JSON.parse(body), 200]; } catch (e) { return [{ error: 'réponse Open Food Facts illisible' }, 502]; }
+}
 
 function authorized(req, env) {
   const h = req.headers.get('Authorization') || '';
@@ -96,7 +122,18 @@ function norm(a) {
     name: String(a.activityName || '').slice(0, 120),
     sec: Math.round(sec),
     m: Math.max(0, +(a.distance ?? 0) || 0),
+    ...extra(a),
   };
+}
+// Détails optionnels (gardés seulement s'ils existent) : FC, calories, dénivelé, puissance, cadence, Training Effect, zones FC
+function extra(a) {
+  const x = {}, num = (k, v, d = 0) => { const n = +v; if (v != null && isFinite(n) && n > 0) x[k] = +n.toFixed(d); };
+  num('hr', a.averageHR); num('hrMax', a.maxHR); num('kcal', a.calories); num('elev', a.elevationGain);
+  num('pw', a.avgPower); num('np', a.normPower); num('cad', a.averageRunningCadenceInStepsPerMinute ?? a.averageBikingCadenceInRevPerMinute);
+  num('te', a.aerobicTrainingEffect, 1);
+  const z = [1, 2, 3, 4, 5].map(i => +a['hrTimeInZone_' + i] || 0);
+  if (z.some(v => v > 0)) x.z = z.map(v => Math.round(v));
+  return x;
 }
 
 function minus3d(local) {
@@ -106,6 +143,7 @@ function minus3d(local) {
 
 async function sync(env) {
   const state = (await env.DATA.get('state', 'json')) || {};
+  if (state.v !== 2) { state.v = 2; state.backfillDone = false; state.cursor = 0; }   // v2 : relit l'historique pour récupérer FC, zones…
   try {
     const tok = await token(env);
     const fresh = [];
@@ -134,11 +172,15 @@ async function sync(env) {
     let added = 0;
     for (const [m, list] of Object.entries(byMonth)) {
       const cur = (await env.DATA.get('m:' + m, 'json')) || [];
-      const ids = new Set(cur.map(x => x.aid));
-      const add = list.filter(x => !ids.has(x.aid));
-      if (!add.length) continue;
-      added += add.length;
-      await env.DATA.put('m:' + m, JSON.stringify(cur.concat(add)));
+      const byAid = new Map(cur.map(x => [x.aid, x]));
+      let changed = false;
+      for (const x of list) {
+        const old = byAid.get(x.aid);
+        if (!old) { added++; changed = true; byAid.set(x.aid, x); }
+        else if (JSON.stringify(old) !== JSON.stringify(x)) { changed = true; byAid.set(x.aid, x); }   // ex. détails FC ajoutés
+      }
+      if (!changed) continue;
+      await env.DATA.put('m:' + m, JSON.stringify([...byAid.values()]));
       months.add(m);
     }
     if (added) await env.DATA.put('months', JSON.stringify([...months].sort()));

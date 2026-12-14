@@ -220,6 +220,8 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
 .fslist h4{margin:8px 2px 0;font:600 12px "JetBrains Mono",monospace;color:var(--faint)}
 .fscam video{width:100%;max-height:240px;border-radius:14px;background:#000;object-fit:cover}
 #fSheet{max-height:92vh}
+.zones{grid-column:1/-1;display:grid;gap:6px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.zones>span{font-size:12.5px;color:var(--soft)}
+.zr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}.zr .bw{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}.zr .bw i{display:block;height:100%}.zr em{font-style:normal;color:var(--soft);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -508,7 +510,16 @@ function clean(a){
   const start=+a.start,sec=+a.sec,km=+a.km;
   if(!isFinite(start)||!isFinite(sec)||sec<=0)return null;
   const sport=SP[a.sport]?a.sport:'oth';
-  return {id:String(a.id||sport+'@'+start),src:String(a.src||'?'),start,sport,type:String(a.type||''),name:String(a.name||SP[sport].n),sec:Math.round(sec),km:isFinite(km)&&km>=0?km:0};
+  const o={id:String(a.id||sport+'@'+start),src:String(a.src||'?'),start,sport,type:String(a.type||''),name:String(a.name||SP[sport].n),sec:Math.round(sec),km:isFinite(km)&&km>=0?km:0};
+  const x=xclean(a.x);if(x)o.x=x;
+  return o;
+}
+// détails Garmin optionnels (FC, calories, dénivelé, puissance, cadence, Training Effect, zones FC)
+function xclean(v){
+  if(!v||typeof v!=='object')return null;const x={};
+  for(const k of ['hr','hrMax','kcal','elev','pw','np','cad','te']){const n=+v[k];if(isFinite(n)&&n>0&&n<1e5)x[k]=n}
+  if(Array.isArray(v.z)&&v.z.length===5&&v.z.every(n=>isFinite(+n)&&+n>=0))x.z=v.z.map(n=>Math.round(+n));
+  return Object.keys(x).length?x:null;
 }
 function dedupe(list){
   const out=[];list=[...list].sort((a,b)=>a.start-b.start);
@@ -521,8 +532,8 @@ function dedupe(list){
       if(b.id===a.id||(b.sport===a.sport&&(b.src!==a.src||a.start-b.start<SAME)))
       {dup=j;break}}
     if(dup!==null){const b=out[dup];
-      if(a.id!==b.id&&a.sec>b.sec)out[dup]={...a,km:a.km||b.km};   // garde l'enregistrement le plus long (le plus complet)
-      else if(!b.km&&a.km)b.km=a.km;
+      if(a.id!==b.id&&a.sec>b.sec)out[dup]={...a,km:a.km||b.km,...(a.x||b.x?{x:a.x||b.x}:{})};   // garde l'enregistrement le plus long (le plus complet)
+      else{if(!b.km&&a.km)b.km=a.km;if(a.x&&(!b.x||Object.keys(a.x).length>Object.keys(b.x).length))b.x=a.x}
       continue}
     out.push({...a});
   }
@@ -879,8 +890,17 @@ function openAct(id){
   $('shDate').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+hm(d);
   const g=[[fmtH(a.sec),'Durée'],[a.km?fmtKm(a.km):'–','Distance']];
   const p=paceTxt(a.sport,a.sec,a.km);if(p!=='–')g.push([p,a.sport==='bike'?'Vitesse moyenne':'Allure moyenne']);
+  const x=a.x||{};
+  if(x.hr)g.push([Math.round(x.hr)+' bpm','FC moyenne'+(x.hrMax?' · max '+Math.round(x.hrMax):'')]);
+  if(x.kcal)g.push([kc(x.kcal)+' kcal','Calories (Garmin)']);
+  if(x.elev)g.push([Math.round(x.elev)+' m','Dénivelé +']);
+  if(x.pw)g.push([Math.round(x.pw)+' W','Puissance moy.'+(x.np?' · NP '+Math.round(x.np):'')]);
+  if(x.cad)g.push([Math.round(x.cad)+(a.sport==='run'?' pas/min':' tr/min'),'Cadence moyenne']);
+  if(x.te)g.push([String(x.te).replace('.',','),'Training Effect aérobie']);
   g.push([sp.n,a.type&&a.type!==a.sport?a.type.replace(/_/g,' '):'Sport'],[a.src==='demo'?'Démo':a.src,'Source']);
-  $('shGrid').innerHTML=g.map(x=>`<div><div class="num">${esc(x[0])}</div><span>${esc(x[1])}</span></div>`).join('');
+  $('shGrid').innerHTML=g.map(v=>`<div><div class="num">${esc(v[0])}</div><span>${esc(v[1])}</span></div>`).join('')
+    +(x.z&&x.z.some(Boolean)?(()=>{const T=x.z.reduce((s,v)=>s+v,0)||1,C=['#4DA3FF','#2FE6C9','#FFD43B','#FF7A45','#FF4D6A'];
+      return `<div class="zones"><span>Temps par zone FC</span>${x.z.map((v,i)=>`<div class="zr"><b>Z${i+1}</b><span class="bw"><i style="width:${(v/T*100).toFixed(1)}%;background:${C[i]}"></i></span><em>${esc(dur(v))} · ${Math.round(v/T*100)} %</em></div>`).join('')}</div>`})():'');
   if(typeof $('sheet').showModal==='function')$('sheet').showModal();else $('sheet').setAttribute('open','');
 }
 
@@ -894,6 +914,7 @@ const r0=x=>Math.round(x),kc=x=>r0(x).toLocaleString('fr-FR');
 // Dépense estimée d'une séance (kcal nettes, au-delà de la journée normale) : MET × kg × h, course ≈ 1 kcal/kg/km
 function trainKcal(a,kg){
   const h=a.sec/3600,spd=a.km&&h?a.km/h:0;let met;
+  if(a.x&&a.x.kcal)return Math.max(0,a.x.kcal-1.3*kg*h);   // calories mesurées par Garmin (brutes) moins la dépense de repos
   if(a.sport==='run')return Math.max(0,(a.km&&spd>5?kg*a.km:9.8*kg*h)-1.3*kg*h);
   if(a.sport==='bike')met=!spd?7:spd<20?6.8:spd<25?8:spd<30?10:12;
   else met={swim:7.5,str:5,oth:5}[a.sport]||5;
@@ -954,19 +975,26 @@ function fromOff(p){if(!p)return null;const n=p.nutriments||{},num=v=>{const x=+
   let k=+n['energy-kcal_100g'];if(!(k>=0)||n['energy-kcal_100g']==null){const kj=+n['energy-kj_100g']||+n.energy_100g;k=kj>0?kj/4.184:NaN}
   const name=String(p.product_name_fr||p.product_name||'').trim();if(!name||!(k>=0))return null;
   return {n:name.slice(0,120),b:String(p.brands||'').split(',')[0].trim().slice(0,40),k:Math.round(k),p:num(n.proteins_100g),c:num(n.carbohydrates_100g),f:num(n.fat_100g),src:'Open Food Facts',sv:+p.serving_quantity>0?Math.round(+p.serving_quantity):0,code:String(p.code||'')}}
-async function offFetch(url){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),15000);try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+// via ton serveur si la synchro est configurée (Safari bloque l'appel direct), sinon direct
+async function offFetch(kind,arg){
+  const c=syncCfg(),ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),15000);
+  const url=c?c.url.replace(/\/+$/,'')+(kind==='product'?'/api/off/product?code=':'/api/off/search?q=')+encodeURIComponent(arg)
+    :kind==='product'?`${OFF}/api/v2/product/${encodeURIComponent(arg)}.json?fields=${OFF_F}`:`${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(arg)}&search_simple=1&action=process&json=1&page_size=25&lc=fr&cc=fr&fields=${OFF_F}`;
+  try{const r=await fetch(url,{signal:ctl.signal,headers:c?{Authorization:'Bearer '+c.token}:{}});
+    if(r.status===404&&c){const j=await r.json().catch(()=>null);if(j&&j.error==='not found')throw new Error('serveur à mettre à jour');return j}
+    if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 $('fsOff').addEventListener('click',async()=>{
   clearTimeout(qT);const my=++fseq;const q=$('fsQ').value.trim();if(!q){$('fsQ').focus();return}if(offBusy)return;offBusy=true;$('fsOff').textContent='Recherche en cours…';
-  try{const j=await offFetch(`${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=25&lc=fr&cc=fr&fields=${OFF_F}`);
+  try{const j=await offFetch('search',q);
     if(my!==fseq)return;const l=(j.products||[]).map(fromOff).filter(Boolean);showList([['Produits (Open Food Facts)',l]]);if(!l.length)$('fsRes').innerHTML='<p class="note">Aucun produit trouvé.</p>'}
   catch(e){$('fsRes').innerHTML=`<p class="note">Open Food Facts ne répond pas (${esc(e.name==='AbortError'?'délai dépassé':e.message||'réseau')}). Réessaie plus tard ou utilise la table Ciqual.</p>`}
   finally{offBusy=false;$('fsOff').textContent='Chercher dans les produits du commerce (Open Food Facts)'}});
 async function byCode(code){
   code=String(code).replace(/\D/g,'');if(code.length<8){$('fsCamMsg').textContent='Code incomplet.';return}
   stopCam();$('fsCamMsg').textContent='Recherche du produit '+code+'…';
-  try{const j=await offFetch(`${OFF}/api/v2/product/${code}.json?fields=${OFF_F}`);const x=j&&j.status===1?fromOff({...j.product,code}):null;
+  try{const j=await offFetch('product',code);const x=j&&j.status===1?fromOff({...j.product,code}):null;
     if(x)pick(x);else{$('fsCam').hidden=false;$('fsCamMsg').textContent='Produit '+code+' introuvable ou sans valeurs nutritionnelles dans Open Food Facts.'}}
-  catch(e){$('fsCam').hidden=false;$('fsCamMsg').textContent='Open Food Facts ne répond pas. Réessaie plus tard.'}}
+  catch(e){$('fsCam').hidden=false;$('fsCamMsg').textContent='Open Food Facts ne répond pas ('+(e.name==='AbortError'?'délai dépassé':e.message||'réseau')+'). Tu peux chercher l\'aliment par son nom.'}}
 // scan : BarcodeDetector natif si dispo, sinon ZXing (chargé à la demande)
 let stream=null,scanT=0,zx=null;
 function stopCam(){clearInterval(scanT);scanT=0;try{zx&&zx.reset()}catch(_){}zx=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('fsVideo').srcObject=null}
@@ -1018,7 +1046,9 @@ function fromServer(x){
   if(!x||typeof x!=='object')return null;
   const d=parseDate(String(x.local||''),false),sec=+x.sec;if(!d||!(sec>0)||sec>86400*3)return null;
   const type=String(x.type||'').slice(0,60),sport=sportOf(type.replace(/_/g,' '));const km=Math.max(0,+x.m||0)/1000;
-  return {id:sport+'@'+d.getTime(),src:'Garmin',start:d.getTime(),sport,type,name:(String(x.name||'')||SP[sport].n).slice(0,120),sec:Math.round(sec),km:+km.toFixed(3)};
+  const o={id:sport+'@'+d.getTime(),src:'Garmin',start:d.getTime(),sport,type,name:(String(x.name||'')||SP[sport].n).slice(0,120),sec:Math.round(sec),km:+km.toFixed(3)};
+  const ex=xclean(x);if(ex)o.x=ex;
+  return o;
 }
 let syncing=false;
 async function cloudSync(force){
@@ -1034,8 +1064,8 @@ async function cloudSync(force){
     if(r.status===401)throw new Error('code secret refusé');
     if(!r.ok)throw new Error('serveur HTTP '+r.status);
     const body=await r.json(),list=(Array.isArray(body.acts)?body.acts:[]).map(fromServer).filter(Boolean);
-    const baseActs=isDemo?[]:acts,before=new Map(baseActs.map(a=>[a.id,a.km]));
-    const merged=dedupe([...baseActs,...list]),changed=Object.keys(byWeek(merged.filter(a=>before.get(a.id)!==a.km)));
+    const sig=a=>a.km+'|'+(a.x?JSON.stringify(a.x):''),baseActs=isDemo?[]:acts,before=new Map(baseActs.map(a=>[a.id,sig(a)]));
+    const merged=dedupe([...baseActs,...list]),changed=Object.keys(byWeek(merged.filter(a=>before.get(a.id)!==sig(a))));
     const n=merged.length-baseActs.length;
     if(changed.length||isDemo&&merged.length){acts=merged;isDemo=false;await save(acts,changed).catch(()=>{});render(!n?false:true)}
     const s=body.state||{};c.last=Date.now();c.complete=s.backfillDone!==false;setSyncCfg(c);
