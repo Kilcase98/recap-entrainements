@@ -1000,17 +1000,18 @@ let stream=null,scanT=0,zx=null;
 function stopCam(){clearInterval(scanT);scanT=0;try{zx&&zx.reset()}catch(_){}zx=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('fsVideo').srcObject=null}
 function loadZX(){return window.ZXing?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='vendor/zxing.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
 $('fsScan').addEventListener('click',async()=>{
-  $('fsCam').hidden=false;$('fsCamMsg').textContent='Ouverture de la caméra…';const v=$('fsVideo');
+  stopCam();$('fsCam').hidden=false;$('fsCamMsg').textContent='Ouverture de la caméra…';const v=$('fsVideo');
+  const CAM={video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false};
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('fsCamMsg').textContent='Caméra indisponible ici : tape le code sous le code-barres.';return}
   try{
     if('BarcodeDetector' in window){
       const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
-      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});v.srcObject=stream;await v.play();$('fsCamMsg').textContent='Vise le code-barres…';
+      stream=await navigator.mediaDevices.getUserMedia(CAM);v.srcObject=stream;await v.play();$('fsCamMsg').textContent='Vise le code-barres…';
       scanT=setInterval(async()=>{try{const r=await det.detect(v);if(r[0]&&r[0].rawValue)byCode(r[0].rawValue)}catch(_){}},250);
     }else{
-      await loadZX();const H=new Map();H.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);
+      await loadZX();const H=new Map();H.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);H.set(ZXing.DecodeHintType.TRY_HARDER,true);
       zx=new ZXing.BrowserMultiFormatReader(H);$('fsCamMsg').textContent='Vise le code-barres…';
-      await zx.decodeFromConstraints({video:{facingMode:'environment'},audio:false},v,(res)=>{if(res)byCode(res.getText())});
+      await zx.decodeFromConstraints(CAM,v,(res)=>{if(res)byCode(res.getText())});
     }
   }catch(e){stopCam();$('fsCamMsg').textContent='Caméra refusée ou indisponible : tape le code sous le code-barres.'}
 });
