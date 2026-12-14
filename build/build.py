@@ -26,6 +26,9 @@ rep('if(window.claude&&claude.use)loadCloud();',
     "try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}")
 s = s.replace("'enregistré dans ce navigateur.'", "'enregistré sur cet appareil.'")
 os.makedirs(out, exist_ok=True)
+import shutil
+# base alimentaire Ciqual (Anses) servie à côté de la page
+shutil.copytree(os.path.join(os.path.dirname(src), 'data'), os.path.join(out, 'data'), dirs_exist_ok=True)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
 ver = hashlib.sha256(s.encode()).hexdigest()[:10]
 sw = open(os.path.join(os.path.dirname(__file__), 'sw.template.js'), encoding='utf-8').read().replace('__VERSION__', ver)

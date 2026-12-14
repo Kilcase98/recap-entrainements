@@ -200,6 +200,26 @@ button.pri{background:linear-gradient(120deg,#8B7CFF,#5f8bff 55%,#2FE6C9);color:
 .sptab>div{display:grid;grid-template-columns:62px minmax(0,1fr) 54px 64px;gap:4px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px;font-variant-numeric:tabular-nums}
 .sptab b{font-weight:600;white-space:nowrap}.sptab .bw{height:8px;border-radius:4px;background:rgba(255,255,255,.05);overflow:hidden}.sptab .bw i{display:block;height:100%;border-radius:4px}
 .sptab .v{font-weight:700;text-align:right}.sptab span:nth-child(4){text-align:right;color:var(--soft)}.sptab span:nth-child(5){grid-column:2/-1;color:var(--faint);font-size:12px;margin-top:-4px}
+.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pgrid .row{grid-column:1/-1}.sform select{font:16px Inter,system-ui,sans-serif;min-height:44px;border-radius:12px;padding:0 10px}
+a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:linear-gradient(120deg,#8B7CFF,#5f8bff 55%,#2FE6C9);color:#07080D;font-weight:700;text-decoration:none;margin-top:8px}
+.ftop{display:flex;align-items:center;gap:18px}.fring{position:relative;width:120px;height:120px;flex:none}.fring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.fring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.fring .in .num{font-size:24px;font-weight:700;line-height:1}.fring .in span{font-size:11px;color:var(--soft)}
+.fcal{font-size:13.5px;color:var(--soft);line-height:1.5;font-variant-numeric:tabular-nums}.fcal b{color:var(--ink)}
+.macs{display:grid;gap:9px;margin-top:16px}.mac{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px;font-variant-numeric:tabular-nums}
+.mac .bw{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}.mac .bw i{display:block;height:100%;border-radius:4px}.mac span:last-child{color:var(--soft);white-space:nowrap}
+.meal{padding:14px}.meal .mh2{display:flex;justify-content:space-between;align-items:center;gap:8px}.meal h3{margin:0;font-size:16px}.meal .mh2 span{font:600 13px "JetBrains Mono",monospace;color:var(--soft)}
+.fi{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.fi .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fi small{display:block;color:var(--soft);font-size:12px}.fi b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fi button{min-height:36px;min-width:36px;padding:0;border-radius:10px;color:var(--soft)}
+.meal .add{width:100%;margin-top:8px;min-height:40px;font-size:14px}
+.fsrow{display:flex;gap:8px;align-items:center;margin:10px 0}.fsrow input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--ink)}
+.fsrow .unit{font-weight:600;color:var(--soft)}
+.fslist{display:grid;gap:6px;max-height:46vh;overflow:auto;margin:6px 0 10px}
+.fslist button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;text-align:left;min-height:52px;padding:8px 12px;border-radius:12px}
+.fslist .t{white-space:normal;font-size:14px;line-height:1.3}.fslist small{display:block;color:var(--soft);font-size:12px}.fslist b{font:600 13px "JetBrains Mono",monospace;white-space:nowrap;align-self:center}
+.fslist h4{margin:8px 2px 0;font:600 12px "JetBrains Mono",monospace;color:var(--faint)}
+.fscam video{width:100%;max-height:240px;border-radius:14px;background:#000;object-fit:cover}
+#fSheet{max-height:92vh}
 </style>
 </head>
 <body>
@@ -242,7 +262,7 @@ button.pri{background:linear-gradient(120deg,#8B7CFF,#5f8bff 55%,#2FE6C9);color:
 <!-- ===== Semaines ===== -->
 <section class="view" id="v-weeks" data-view="weeks">
   <div class="seg wide" id="wkMode" role="group" aria-label="Affichage">
-    <button id="wm-list" data-m="list" aria-pressed="true">Liste</button><button id="wm-cal" data-m="cal" aria-pressed="false">Calendrier</button>
+    <button id="wm-list" data-m="list" aria-pressed="true">Liste</button><button id="wm-cal" data-m="cal" aria-pressed="false">Calendrier</button><button id="wm-acts" data-m="acts" aria-pressed="false">Séances</button>
   </div>
   <p class="tip" id="calTip" hidden>Matin = avant 12 h · Midi = 12 h – 14 h · Après-midi = à partir de 14 h (soir compris). Touche une séance pour son détail.</p>
   <div id="wkList"></div>
@@ -251,9 +271,25 @@ button.pri{background:linear-gradient(120deg,#8B7CFF,#5f8bff 55%,#2FE6C9);color:
 
 <!-- ===== Séances ===== -->
 <section class="view" id="v-acts" data-view="acts">
+  <div class="seg wide" id="wkMode2" role="group" aria-label="Affichage">
+    <button data-m="list" aria-pressed="false">Liste</button><button data-m="cal" aria-pressed="false">Calendrier</button><button data-m="acts" aria-pressed="true">Séances</button>
+  </div>
   <div class="chips" id="actFilter" role="group" aria-label="Filtrer par sport"></div>
   <div id="actList"></div>
   <button id="actMore" class="more" hidden>Afficher plus</button>
+</section>
+
+<!-- ===== Nutrition ===== -->
+<section class="view" id="v-food" data-view="food">
+  <div class="weeknav">
+    <button id="fPrev" aria-label="Jour précédent">‹</button>
+    <div class="lbl" id="fDay"></div>
+    <button id="fNext" aria-label="Jour suivant">›</button>
+  </div>
+  <div id="fNoProf" class="panel" hidden><h2>Ton profil d'abord</h2><p class="note">Pour calculer tes besoins, renseigne poids, taille, âge, sexe et objectif dans Réglages. Ces infos restent sur ton téléphone.</p><a class="btn" href="#set">Remplir mon profil</a></div>
+  <div class="panel" id="fSum"></div>
+  <div id="fMeals"></div>
+  <p class="tip" style="margin:6px 4px 0">Aliments : table Ciqual (Anses, 2020) et Open Food Facts (produits, ODbL). Besoins et dépense des séances = estimations, pas un avis médical.</p>
 </section>
 
 <!-- ===== Stats ===== -->
@@ -273,6 +309,19 @@ button.pri{background:linear-gradient(120deg,#8B7CFF,#5f8bff 55%,#2FE6C9);color:
 
 <!-- ===== Réglages ===== -->
 <section class="view" id="v-set" data-view="set">
+  <section class="panel">
+    <h2>Mon profil (nutrition)</h2>
+    <p class="note">Sert à estimer tes besoins. Reste uniquement sur ce téléphone.</p>
+    <form id="profForm" class="sform pgrid">
+      <label>Poids (kg)<input id="pfKg" type="number" inputmode="decimal" min="30" max="250" step="0.1" required></label>
+      <label>Taille (cm)<input id="pfCm" type="number" inputmode="numeric" min="120" max="230" required></label>
+      <label>Âge<input id="pfAge" type="number" inputmode="numeric" min="14" max="99" required></label>
+      <label>Sexe<select id="pfSex"><option value="h">Homme</option><option value="f">Femme</option></select></label>
+      <label>Journée hors sport<select id="pfAct"><option value="1.3">Plutôt assis (bureau)</option><option value="1.5">Debout / en mouvement</option><option value="1.7">Métier physique</option></select></label>
+      <label>Objectif<select id="pfGoal"><option value="-400">Perte de poids (≈ −0,35 kg/sem.)</option><option value="0">Maintien</option><option value="250">Prise de masse</option></select></label>
+      <div class="row"><button class="pri" type="submit">Enregistrer</button><span class="note" id="pfState"></span></div>
+    </form>
+  </section>
   <section class="panel" id="syncBox" hidden>
     <h2>Synchro automatique Garmin</h2>
     <p class="note">Ton serveur récupère tes séances Garmin toutes les 3 h. L'app se met à jour à chaque ouverture.</p>
@@ -311,10 +360,30 @@ button.pri{background:linear-gradient(120deg,#8B7CFF,#5f8bff 55%,#2FE6C9);color:
   <button id="shClose" class="pri wide">Fermer</button>
 </dialog>
 
+<dialog class="sheet" id="fSheet" aria-labelledby="fsTitle">
+  <div class="grab" aria-hidden="true"></div>
+  <div id="fsSearch">
+    <h2 id="fsTitle">Ajouter un aliment</h2>
+    <div class="chips" id="fsMeal" role="group" aria-label="Repas"></div>
+    <form id="fsForm" class="fsrow"><input id="fsQ" type="search" placeholder="Rechercher : riz, banane, yaourt…" autocomplete="off" enterkeyhint="search"><button type="button" id="fsScan" aria-label="Scanner un code-barres">▥ Scan</button></form>
+    <div class="fscam" id="fsCam" hidden><video id="fsVideo" playsinline muted></video><p class="note" id="fsCamMsg">Vise le code-barres…</p><div class="row"><input id="fsCode" type="text" inputmode="numeric" placeholder="ou tape le code" style="flex:1"><button type="button" id="fsCodeGo">OK</button><button type="button" id="fsCamStop">Fermer</button></div></div>
+    <div id="fsRes" class="fslist"></div>
+    <button type="button" id="fsOff" class="wide">Chercher dans les produits du commerce (Open Food Facts)</button>
+  </div>
+  <div id="fsQty" hidden>
+    <h2 id="fqName"></h2><p class="sub" id="fqSub"></p>
+    <div class="fsrow"><input id="fqG" type="number" inputmode="decimal" min="1" max="3000" step="1"><span class="unit">g</span></div>
+    <div class="chips" id="fqPre"></div>
+    <div class="shgrid" id="fqMac"></div>
+    <div class="row"><button type="button" id="fqBack">Retour</button><button type="button" class="pri" id="fqAdd" style="flex:1">Ajouter</button></div>
+  </div>
+  <button type="button" id="fsClose" class="wide" style="margin-top:10px">Fermer</button>
+</dialog>
+
 <nav class="tabbar" aria-label="Navigation">
   <a href="#home" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
   <a href="#weeks" data-v="weeks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/></svg>Semaines</a>
-  <a href="#acts" data-v="acts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Séances</a>
+  <a href="#food" data-v="food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.6-3.5 6.5V14H17"/></svg>Nutrition</a>
   <a href="#stats" data-v="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</a>
   <a href="#set" data-v="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</a>
 </nav>
@@ -717,7 +786,7 @@ $('spTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('actFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.k===actSport)return;actSport=b.dataset.k;actShown=ACT_PAGE;renderActs();window.scrollTo(0,0)});
 $('actMore').addEventListener('click',()=>{actShown+=ACT_PAGE;renderActs()});
 $('wkMore').addEventListener('click',()=>{wkShown+=WK_PAGE;renderWeeks()});
-$('wkMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===wkMode)return;wkMode=b.dataset.m;try{localStorage.setItem('recap-wkmode',wkMode)}catch(_){};renderWeeks()});
+for(const id of ['wkMode','wkMode2'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='acts'){location.hash='#acts';return}if(view==='acts')location.hash='#weeks';if(b.dataset.m===wkMode)return;wkMode=b.dataset.m;try{localStorage.setItem('recap-wkmode',wkMode)}catch(_){};renderWeeks()});
 $('wkList').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b){openAct(b.dataset.id);return}const c=e.target.closest('.wcard');if(c)select(c.dataset.k)});
 for(const id of ['wkActs','actList'])$(id).addEventListener('click',e=>{const b=e.target.closest('.act');if(b)openAct(b.dataset.id)});
 $('shClose').addEventListener('click',()=>$('sheet').close());
@@ -734,13 +803,14 @@ $('clear').addEventListener('click',async()=>{
   acts=demo();isDemo=true;render(true);msg('Données effacées.');
 });
 // ---------- Navigation (onglets) ----------
-const VIEWS={home:'Ma semaine',weeks:'Semaines',acts:'Séances',stats:'Statistiques',set:'Réglages'};
+const VIEWS={home:'Ma semaine',weeks:'Semaines',acts:'Séances',food:'Nutrition',stats:'Statistiques',set:'Réglages'};
 let view='';
 function show(v){
   if(!VIEWS[v])v='home';
   const changed=v!==view;view=v;
   for(const el of document.querySelectorAll('.view'))el.classList.toggle('on',el.dataset.view===v);
-  for(const a of document.querySelectorAll('.tabbar a'))a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  const tv=v==='acts'?'weeks':v;for(const a of document.querySelectorAll('.tabbar a'))a.dataset.v===tv?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  if(v==='food')renderFood();
   $('vtitle').textContent=VIEWS[v];
   const now=new Date();$('eyebrow').textContent=v==='home'?now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):(isDemo?'Données de démo':acts.length+' séances');
   if(v==='stats'&&statsDirty)renderStats();
@@ -813,6 +883,131 @@ function openAct(id){
   $('shGrid').innerHTML=g.map(x=>`<div><div class="num">${esc(x[0])}</div><span>${esc(x[1])}</span></div>`).join('');
   if(typeof $('sheet').showModal==='function')$('sheet').showModal();else $('sheet').setAttribute('open','');
 }
+
+// ---------- Nutrition ----------
+const PK='recap-prof-v1',FK='recap-food-v1',MEALS=['Petit-déjeuner','Déjeuner','Collation','Dîner'];
+function prof(){try{const p=JSON.parse(localStorage.getItem(PK)||'null');return p&&p.kg>0&&p.cm>0&&p.age>0?p:null}catch(e){return null}}
+let fdb=(()=>{try{const v=JSON.parse(localStorage.getItem(FK)||'null');if(v&&v.d&&typeof v.d==='object')return {d:v.d,r:Array.isArray(v.r)?v.r:[]}}catch(e){}return {d:{},r:[]}})();
+function fSave(){try{localStorage.setItem(FK,JSON.stringify(fdb))}catch(e){msg('Stockage plein : entrée non enregistrée.')}}
+let fDate=new Date();fDate.setHours(0,0,0,0);
+const r0=x=>Math.round(x),kc=x=>r0(x).toLocaleString('fr-FR');
+// Dépense estimée d'une séance (kcal nettes, au-delà de la journée normale) : MET × kg × h, course ≈ 1 kcal/kg/km
+function trainKcal(a,kg){
+  const h=a.sec/3600,spd=a.km&&h?a.km/h:0;let met;
+  if(a.sport==='run')return Math.max(0,(a.km&&spd>5?kg*a.km:9.8*kg*h)-1.3*kg*h);
+  if(a.sport==='bike')met=!spd?7:spd<20?6.8:spd<25?8:spd<30?10:12;
+  else met={swim:7.5,str:5,oth:5}[a.sport]||5;
+  return Math.max(0,(met-1.3)*kg*h);
+}
+function needs(dk){
+  const p=prof();if(!p)return null;
+  const bmr=10*p.kg+6.25*p.cm-5*p.age+(p.sex==='f'?-161:5),base=bmr*p.act;
+  const day=acts.filter(a=>dkey(new Date(a.start))===dk&&!isDemo),train=day.reduce((t,a)=>t+trainKcal(a,p.kg),0);
+  const target=Math.max(1200,base+train+p.goal),P=1.8*p.kg,F=Math.max(0.8*p.kg,target*0.25/9),C=Math.max(0,(target-P*4-F*9)/4);
+  return {bmr,base,train,day,target,P,F,C,goal:p.goal,kg:p.kg};
+}
+const tot=list=>list.reduce((t,e)=>{const q=e.g/100;t.k+=e.k*q;t.p+=e.p*q;t.c+=e.c*q;t.f+=e.f*q;return t},{k:0,p:0,c:0,f:0});
+function renderFood(){
+  const dk=dkey(fDate),today=new Date();today.setHours(0,0,0,0);
+  $('fDay').textContent=(dk===dkey(today)?"Aujourd'hui · ":'')+fDate.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  $('fNext').disabled=fDate>=today;
+  const list=fdb.d[dk]||[],T=tot(list),N=needs(dk);
+  $('fNoProf').hidden=!!N;$('fSum').hidden=!N;
+  if(N){const left=N.target-T.k,f=Math.min(1,T.k/N.target),r=44,c=2*Math.PI*r;
+    $('fSum').innerHTML=`<div class="ftop"><div class="fring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="9"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${left<0?'var(--down)':'var(--acc2)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}"/></svg><div class="in"><div class="num">${kc(Math.abs(left))}</div><span>${left>=0?'kcal restantes':'kcal en trop'}</span></div></div>
+      <div class="fcal"><b>${kc(T.k)}</b> mangées sur <b>${kc(N.target)}</b> kcal<br>Base ${kc(N.base)} + séances ${kc(N.train)}${N.goal?` ${N.goal<0?'−':'+'} ${kc(Math.abs(N.goal))} (objectif)`:''}${N.day.length?'<br>'+N.day.map(a=>esc(SP[a.sport].n)+' '+esc(dur(a.sec))).join(' · '):'<br>Pas de séance ce jour'}</div></div>
+      <div class="macs">${[['Glucides',T.c,N.C,'--bike'],['Protéines',T.p,N.P,'--run'],['Lipides',T.f,N.F,'--str']].map(([n,v,t,col])=>`<div class="mac"><span>${n}</span><span class="bw"><i style="width:${Math.min(100,v/t*100).toFixed(1)}%;background:var(${col})"></i></span><span>${r0(v)} / ${r0(t)} g</span></div>`).join('')}</div>
+      <p class="tip" style="margin-top:10px">Glucides du jour : ${(N.C/N.kg).toFixed(1).replace('.',',')} g/kg · protéines ${(N.P/N.kg).toFixed(1).replace('.',',')} g/kg</p>`}
+  $('fMeals').innerHTML=MEALS.map((n,m)=>{const items=list.map((e,i)=>[e,i]).filter(([e])=>e.m===m),t=tot(items.map(x=>x[0]));
+    return `<div class="panel meal"><div class="mh2"><h3>${n}</h3><span>${items.length?kc(t.k)+' kcal':''}</span></div>${items.map(([e,i])=>`<div class="fi"><span class="t">${esc(e.n)}<small>${r0(e.g)} g · P ${r0(e.p*e.g/100)} · G ${r0(e.c*e.g/100)} · L ${r0(e.f*e.g/100)}</small></span><b>${kc(e.k*e.g/100)}</b><button data-del="${i}" aria-label="Supprimer ${esc(e.n)}">×</button></div>`).join('')}<button class="add" data-add="${m}">+ Ajouter</button></div>`}).join('');
+}
+$('fPrev').addEventListener('click',()=>{fDate.setDate(fDate.getDate()-1);renderFood()});
+$('fNext').addEventListener('click',()=>{fDate.setDate(fDate.getDate()+1);renderFood()});
+$('fMeals').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),d=e.target.closest('[data-del]');
+  if(a)openFood(+a.dataset.add);
+  if(d){const dk=dkey(fDate),l=fdb.d[dk]||[];l.splice(+d.dataset.del,1);if(!l.length)delete fdb.d[dk];fSave();renderFood()}});
+// profil
+(()=>{const p=prof();if(p){$('pfKg').value=p.kg;$('pfCm').value=p.cm;$('pfAge').value=p.age;$('pfSex').value=p.sex;$('pfAct').value=String(p.act);$('pfGoal').value=String(p.goal)}})();
+$('profForm').addEventListener('submit',e=>{e.preventDefault();
+  const p={kg:+$('pfKg').value.replace(',','.'),cm:+$('pfCm').value,age:+$('pfAge').value,sex:$('pfSex').value,act:+$('pfAct').value,goal:+$('pfGoal').value};
+  if(!(p.kg>=30&&p.kg<=250&&p.cm>=120&&p.cm<=230&&p.age>=14&&p.age<=99)){$('pfState').textContent='Vérifie les valeurs.';return}
+  try{localStorage.setItem(PK,JSON.stringify(p))}catch(_){}$('pfState').textContent='Enregistré.';msg('Profil enregistré : objectifs nutrition mis à jour.')});
+// --- feuille d'ajout ---
+let fMeal=0,cq=null,cur=null,offBusy=false;
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function loadCiqual(){if(!cq)cq=fetch('data/ciqual.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>a.map(x=>({n:x[0],k:x[1],p:x[2],c:x[3],f:x[4],src:'Ciqual',key:norm(x[0])}))).catch(()=>{cq=null;return []});return cq}
+function fRow(x,i){return `<button type="button" data-f="${i}"><span class="t">${esc(x.n)}<small>${esc(x.src)}${x.b?' · '+esc(x.b):''} · P ${x.p} · G ${x.c} · L ${x.f} /100 g</small></span><b>${kc(x.k)} kcal</b></button>`}
+let shown=[],fseq=0;
+function showList(groups){shown=[];$('fsRes').innerHTML=groups.map(([t,l])=>l.length?`<h4>${esc(t)}</h4>`+l.map(x=>{shown.push(x);return fRow(x,shown.length-1)}).join(''):'').join('')||'<p class="note">Aucun résultat dans la table Ciqual. Essaie la recherche produits ci-dessous ou le scan.</p>'}
+async function localSearch(){
+  const my=++fseq;const q=norm($('fsQ').value.trim());
+  if(!q){showList([['Récents',fdb.r.slice(0,15)]]);if(!fdb.r.length)$('fsRes').innerHTML='<p class="note">Tape un aliment (ex. « riz cuit », « banane ») ou scanne un code-barres.</p>';return}
+  const all=await loadCiqual(),tk=q.split(/\s+/);if(my!==fseq)return;
+  const res=all.filter(x=>tk.every(t=>x.key.includes(t))).map(x=>({x,s:(x.key.startsWith(tk[0])?0:10)+x.key.length/20+(x.key.includes('cru')||x.key.includes('cuit')?0:1)})).sort((a,b)=>a.s-b.s).slice(0,40).map(o=>o.x);
+  const rec=fdb.r.filter(x=>tk.every(t=>norm(x.n).includes(t))).slice(0,5);
+  showList([['Récents',rec],['Aliments (Ciqual)',res]]);
+}
+let qT=0;$('fsQ').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(localSearch,150)});
+$('fsForm').addEventListener('submit',e=>{e.preventDefault();localSearch()});
+const OFF='https://world.openfoodfacts.org',OFF_F='code,product_name,product_name_fr,brands,nutriments,serving_quantity';
+function fromOff(p){if(!p)return null;const n=p.nutriments||{},num=v=>{const x=+v;return isFinite(x)&&x>=0?Math.round(x*10)/10:0};
+  let k=+n['energy-kcal_100g'];if(!(k>=0)||n['energy-kcal_100g']==null){const kj=+n['energy-kj_100g']||+n.energy_100g;k=kj>0?kj/4.184:NaN}
+  const name=String(p.product_name_fr||p.product_name||'').trim();if(!name||!(k>=0))return null;
+  return {n:name.slice(0,120),b:String(p.brands||'').split(',')[0].trim().slice(0,40),k:Math.round(k),p:num(n.proteins_100g),c:num(n.carbohydrates_100g),f:num(n.fat_100g),src:'Open Food Facts',sv:+p.serving_quantity>0?Math.round(+p.serving_quantity):0,code:String(p.code||'')}}
+async function offFetch(url){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),15000);try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+$('fsOff').addEventListener('click',async()=>{
+  clearTimeout(qT);const my=++fseq;const q=$('fsQ').value.trim();if(!q){$('fsQ').focus();return}if(offBusy)return;offBusy=true;$('fsOff').textContent='Recherche en cours…';
+  try{const j=await offFetch(`${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=25&lc=fr&cc=fr&fields=${OFF_F}`);
+    if(my!==fseq)return;const l=(j.products||[]).map(fromOff).filter(Boolean);showList([['Produits (Open Food Facts)',l]]);if(!l.length)$('fsRes').innerHTML='<p class="note">Aucun produit trouvé.</p>'}
+  catch(e){$('fsRes').innerHTML=`<p class="note">Open Food Facts ne répond pas (${esc(e.name==='AbortError'?'délai dépassé':e.message||'réseau')}). Réessaie plus tard ou utilise la table Ciqual.</p>`}
+  finally{offBusy=false;$('fsOff').textContent='Chercher dans les produits du commerce (Open Food Facts)'}});
+async function byCode(code){
+  code=String(code).replace(/\D/g,'');if(code.length<8){$('fsCamMsg').textContent='Code incomplet.';return}
+  stopCam();$('fsCamMsg').textContent='Recherche du produit '+code+'…';
+  try{const j=await offFetch(`${OFF}/api/v2/product/${code}.json?fields=${OFF_F}`);const x=j&&j.status===1?fromOff({...j.product,code}):null;
+    if(x)pick(x);else{$('fsCam').hidden=false;$('fsCamMsg').textContent='Produit '+code+' introuvable ou sans valeurs nutritionnelles dans Open Food Facts.'}}
+  catch(e){$('fsCam').hidden=false;$('fsCamMsg').textContent='Open Food Facts ne répond pas. Réessaie plus tard.'}}
+// scan : BarcodeDetector natif si dispo, sinon ZXing (chargé à la demande)
+let stream=null,scanT=0,zx=null;
+function stopCam(){clearInterval(scanT);scanT=0;try{zx&&zx.reset()}catch(_){}zx=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('fsVideo').srcObject=null}
+function loadZX(){return window.ZXing?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='vendor/zxing.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
+$('fsScan').addEventListener('click',async()=>{
+  $('fsCam').hidden=false;$('fsCamMsg').textContent='Ouverture de la caméra…';const v=$('fsVideo');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('fsCamMsg').textContent='Caméra indisponible ici : tape le code sous le code-barres.';return}
+  try{
+    if('BarcodeDetector' in window){
+      const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});v.srcObject=stream;await v.play();$('fsCamMsg').textContent='Vise le code-barres…';
+      scanT=setInterval(async()=>{try{const r=await det.detect(v);if(r[0]&&r[0].rawValue)byCode(r[0].rawValue)}catch(_){}},250);
+    }else{
+      await loadZX();const H=new Map();H.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);
+      zx=new ZXing.BrowserMultiFormatReader(H);$('fsCamMsg').textContent='Vise le code-barres…';
+      await zx.decodeFromConstraints({video:{facingMode:'environment'},audio:false},v,(res)=>{if(res)byCode(res.getText())});
+    }
+  }catch(e){stopCam();$('fsCamMsg').textContent='Caméra refusée ou indisponible : tape le code sous le code-barres.'}
+});
+$('fsCamStop').addEventListener('click',()=>{stopCam();$('fsCam').hidden=true});
+$('fsCodeGo').addEventListener('click',()=>byCode($('fsCode').value));
+function openFood(m){fMeal=m;
+  $('fsMeal').innerHTML=MEALS.map((n,i)=>`<button type="button" data-m="${i}" aria-pressed="${i===m}">${n}</button>`).join('');
+  $('fsSearch').hidden=false;$('fsQty').hidden=true;$('fsCam').hidden=true;$('fsQ').value='';localSearch();loadCiqual();
+  $('fSheet').showModal?$('fSheet').showModal():$('fSheet').setAttribute('open','');}
+$('fsMeal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fMeal=+b.dataset.m;for(const x of $('fsMeal').children)x.setAttribute('aria-pressed',x===b)});
+$('fsRes').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)pick(shown[+b.dataset.f])});
+function pick(x){if(!x)return;cur=x;$('fsSearch').hidden=true;$('fsQty').hidden=false;
+  $('fqName').textContent=x.n;$('fqSub').textContent=`${x.src}${x.b?' · '+x.b:''} · ${kc(x.k)} kcal / 100 g`;
+  const pre=[...new Set([x.sv,50,100,150,200,250].filter(Boolean))];$('fqG').value=x.lastG||x.sv||100;
+  $('fqPre').innerHTML=pre.map(g=>`<button type="button" data-g="${g}">${g} g${g===x.sv?' (portion)':''}</button>`).join('');qtyPrev()}
+function qtyPrev(){const g=Math.max(0,+String($('fqG').value).replace(',','.')||0),q=g/100,x=cur;
+  $('fqMac').innerHTML=[[kc(x.k*q),'kcal'],[r0(x.c*q)+' g','Glucides'],[r0(x.p*q)+' g','Protéines'],[r0(x.f*q)+' g','Lipides']].map(v=>`<div><div class="num">${v[0]}</div><span>${v[1]}</span></div>`).join('');$('fqAdd').disabled=!(g>0)}
+$('fqG').addEventListener('input',qtyPrev);
+$('fqPre').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){$('fqG').value=b.dataset.g;qtyPrev()}});
+$('fqBack').addEventListener('click',()=>{$('fsQty').hidden=true;$('fsSearch').hidden=false});
+$('fqAdd').addEventListener('click',()=>{const g=+String($('fqG').value).replace(',','.');if(!(g>0&&g<=3000))return;const x=cur,dk=dkey(fDate);
+  (fdb.d[dk]=fdb.d[dk]||[]).push({m:fMeal,n:x.n,g:Math.round(g),k:x.k,p:x.p,c:x.c,f:x.f,src:x.src});
+  fdb.r=[{...x,lastG:Math.round(g),key:undefined},...fdb.r.filter(r=>r.n!==x.n)].slice(0,30);fSave();$('fSheet').close();renderFood();msg(`${x.n} ajouté (${kc(x.k*g/100)} kcal).`)});
+$('fsClose').addEventListener('click',()=>$('fSheet').close());
+$('fSheet').addEventListener('close',stopCam);
 
 // ---------- Synchro automatique (serveur Cloudflare Worker) ----------
 const SK='recap-sync-v1';
