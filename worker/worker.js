@@ -21,8 +21,8 @@ export default {
     const url = new URL(req.url);
     const cors = {
       'Access-Control-Allow-Origin': env.ALLOW_ORIGIN || '*',
-      'Access-Control-Allow-Headers': 'Authorization',
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
       'Access-Control-Max-Age': '86400',
       'Vary': 'Origin',
     };
@@ -41,6 +41,15 @@ export default {
       }
       if (url.pathname === '/api/sync' && req.method === 'POST') {
         return json(await sync(env));
+      }
+      if (url.pathname === '/api/user' && req.method === 'GET') return json(await userGet(env));
+      if (url.pathname === '/api/user' && req.method === 'PUT') {
+        const txt = await req.text();
+        if (txt.length > 5e6) return json({ error: 'trop volumineux' }, 413);
+        let body; try { body = JSON.parse(txt); } catch (e) { return json({ error: 'JSON invalide' }, 400); }
+        const merged = userMerge(await userGet(env), userClean(body));
+        await env.DATA.put('user', JSON.stringify(merged));
+        return json(merged);
       }
       if (url.pathname.startsWith('/api/off/') && req.method === 'GET') return json(...await off(url));
       if (url.pathname === '/api/debug' && req.method === 'GET') {
@@ -61,6 +70,23 @@ export default {
     ctx.waitUntil(sync(env).catch(e => console.log('sync error', e && e.message)));
   },
 };
+
+// Données perso de l'app (journal alimentaire, récents, profil) : sauvegarde + fusion multi-appareils.
+// Par jour, la version la plus récente (horodatage u[jour]) l'emporte ; idem pour les récents (ru) et le profil (pu).
+async function userGet(env) { return userClean(await env.DATA.get('user', 'json')); }
+function userClean(o) {
+  o = o && typeof o === 'object' ? o : {};
+  const days = {}, u = {}, D = o.days && typeof o.days === 'object' ? o.days : {}, U = o.u && typeof o.u === 'object' ? o.u : {};
+  for (const k of Object.keys(U)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && +U[k] > 0) { u[k] = +U[k]; days[k] = Array.isArray(D[k]) ? D[k].slice(0, 200) : []; }
+  return { days, u, r: Array.isArray(o.r) ? o.r.slice(0, 50) : [], ru: +o.ru || 0, prof: o.prof && typeof o.prof === 'object' ? o.prof : null, pu: +o.pu || 0 };
+}
+function userMerge(a, b) {
+  const o = { days: { ...a.days }, u: { ...a.u }, r: a.r, ru: a.ru, prof: a.prof, pu: a.pu };
+  for (const k of Object.keys(b.u)) if (!(o.u[k] >= b.u[k])) { o.u[k] = b.u[k]; o.days[k] = b.days[k]; }
+  if (b.ru > o.ru) { o.r = b.r; o.ru = b.ru; }
+  if (b.pu > o.pu) { o.prof = b.prof; o.pu = b.pu; }
+  return o;
+}
 
 // Open Food Facts via le serveur (l'appel direct depuis Safari est bloqué). Réponses gardées 24 h dans le cache Cloudflare.
 const OFF = 'https://world.openfoodfacts.org', OFF_F = 'code,product_name,product_name_fr,brands,nutriments,serving_quantity';

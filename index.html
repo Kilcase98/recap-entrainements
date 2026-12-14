@@ -909,8 +909,10 @@ function openAct(id){
 // ---------- Nutrition ----------
 const PK='recap-prof-v1',FK='recap-food-v1',MEALS=['Petit-déjeuner','Déjeuner','Collation','Dîner'];
 function prof(){try{const p=JSON.parse(localStorage.getItem(PK)||'null');return p&&p.kg>0&&p.cm>0&&p.age>0?p:null}catch(e){return null}}
-let fdb=(()=>{try{const v=JSON.parse(localStorage.getItem(FK)||'null');if(v&&v.d&&typeof v.d==='object')return {d:v.d,r:Array.isArray(v.r)?v.r:[]}}catch(e){}return {d:{},r:[]}})();
-function fSave(){try{localStorage.setItem(FK,JSON.stringify(fdb))}catch(e){msg('Stockage plein : entrée non enregistrée.')}}
+// u[jour] / ru = horodatage de la dernière modif (sert à la fusion avec la sauvegarde serveur)
+let fdb=(()=>{try{const v=JSON.parse(localStorage.getItem(FK)||'null');if(v&&v.d&&typeof v.d==='object'){const u=v.u&&typeof v.u==='object'?v.u:{};for(const k in v.d)if(!(u[k]>0))u[k]=1;return {d:v.d,r:Array.isArray(v.r)?v.r:[],u,ru:+v.ru||(v.r&&v.r.length?1:0)}}}catch(e){}return {d:{},r:[],u:{},ru:0}})();
+function fStore(){try{localStorage.setItem(FK,JSON.stringify(fdb))}catch(e){msg('Stockage plein : entrée non enregistrée.')}}
+function fSave(dk,rec){const t=Date.now();if(dk)fdb.u[dk]=t;if(rec)fdb.ru=t;fStore();userPushSoon()}
 let fDate=new Date();fDate.setHours(0,0,0,0);
 const r0=x=>Math.round(x),kc=x=>r0(x).toLocaleString('fr-FR');
 // Dépense estimée d'une séance (kcal nettes, au-delà de la journée normale) : MET × kg × h, course ≈ 1 kcal/kg/km
@@ -948,13 +950,14 @@ $('fPrev').addEventListener('click',()=>{fDate.setDate(fDate.getDate()-1);render
 $('fNext').addEventListener('click',()=>{fDate.setDate(fDate.getDate()+1);renderFood()});
 $('fMeals').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),d=e.target.closest('[data-del]');
   if(a)openFood(+a.dataset.add);
-  if(d){const dk=dkey(fDate),l=fdb.d[dk]||[];l.splice(+d.dataset.del,1);if(!l.length)delete fdb.d[dk];fSave();renderFood()}});
+  if(d){const dk=dkey(fDate),l=fdb.d[dk]||[];l.splice(+d.dataset.del,1);if(!l.length)delete fdb.d[dk];fSave(dk);renderFood()}});
 // profil
-(()=>{const p=prof();if(p){$('pfKg').value=p.kg;$('pfCm').value=p.cm;$('pfAge').value=p.age;$('pfSex').value=p.sex;$('pfAct').value=String(p.act);$('pfGoal').value=String(p.goal);$('pfSpt').value=String(p.spt>0&&p.spt<=1?p.spt:0.75)}else $('pfSpt').value='0.75'})();
+function fillProf(){const p=prof();if(p){$('pfKg').value=p.kg;$('pfCm').value=p.cm;$('pfAge').value=p.age;$('pfSex').value=p.sex;$('pfAct').value=String(p.act);$('pfGoal').value=String(p.goal);$('pfSpt').value=String(p.spt>0&&p.spt<=1?p.spt:0.75)}else $('pfSpt').value='0.75'}
+fillProf();
 $('profForm').addEventListener('submit',e=>{e.preventDefault();
-  const p={kg:+$('pfKg').value.replace(',','.'),cm:+$('pfCm').value,age:+$('pfAge').value,sex:$('pfSex').value,act:+$('pfAct').value,goal:+$('pfGoal').value,spt:+$('pfSpt').value};
+  const p={kg:+$('pfKg').value.replace(',','.'),cm:+$('pfCm').value,age:+$('pfAge').value,sex:$('pfSex').value,act:+$('pfAct').value,goal:+$('pfGoal').value,spt:+$('pfSpt').value,u:Date.now()};
   if(!(p.kg>=30&&p.kg<=250&&p.cm>=120&&p.cm<=230&&p.age>=14&&p.age<=99)){$('pfState').textContent='Vérifie les valeurs.';return}
-  try{localStorage.setItem(PK,JSON.stringify(p))}catch(_){}$('pfState').textContent='Enregistré.';msg('Profil enregistré : objectifs nutrition mis à jour.')});
+  try{localStorage.setItem(PK,JSON.stringify(p))}catch(_){}$('pfState').textContent='Enregistré.';userPushSoon();msg('Profil enregistré : objectifs nutrition mis à jour.')});
 // --- feuille d'ajout ---
 let fMeal=0,cq=null,cur=null,offBusy=false;
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -1052,7 +1055,7 @@ $('fqPre').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(
 $('fqBack').addEventListener('click',()=>{$('fsQty').hidden=true;$('fsSearch').hidden=false});
 $('fqAdd').addEventListener('click',()=>{const g=+String($('fqG').value).replace(',','.');if(!(g>0&&g<=3000))return;const x=cur,dk=dkey(fDate);
   (fdb.d[dk]=fdb.d[dk]||[]).push({m:fMeal,n:x.n,g:Math.round(g),k:x.k,p:x.p,c:x.c,f:x.f,src:x.src});
-  fdb.r=[{...x,lastG:Math.round(g),key:undefined},...fdb.r.filter(r=>r.n!==x.n)].slice(0,30);fSave();$('fSheet').close();renderFood();msg(`${x.n} ajouté (${kc(x.k*g/100)} kcal).`)});
+  fdb.r=[{...x,lastG:Math.round(g),key:undefined},...fdb.r.filter(r=>r.n!==x.n)].slice(0,30);fSave(dk,true);$('fSheet').close();renderFood();msg(`${x.n} ajouté (${kc(x.k*g/100)} kcal).`)});
 $('fsClose').addEventListener('click',()=>$('fSheet').close());
 $('fSheet').addEventListener('close',stopCam);
 
@@ -1069,6 +1072,29 @@ function fromServer(x){
   const ex=xclean(x);if(ex)o.x=ex;
   return o;
 }
+// ---------- Sauvegarde serveur du journal alimentaire et du profil ----------
+function userDoc(){const days={};for(const k in fdb.u)days[k]=fdb.d[k]||[];let pr=null;try{pr=JSON.parse(localStorage.getItem(PK)||'null')}catch(_){}
+  return {days,u:fdb.u,r:fdb.r,ru:fdb.ru||0,prof:pr,pu:pr&&+pr.u||(pr?1:0)}}
+// applique la version serveur quand elle est plus récente ; renvoie true si le local a des choses plus récentes à envoyer
+function userApply(sv){let up=false,chg=false;const su=sv&&sv.u||{};
+  for(const k in su)if(!(fdb.u[k]>=su[k])){fdb.u[k]=+su[k];const l=Array.isArray(sv.days[k])?sv.days[k]:[];if(l.length)fdb.d[k]=l;else delete fdb.d[k];chg=true}
+  for(const k in fdb.u)if(!(su[k]>=fdb.u[k]))up=true;
+  if(+sv.ru>(fdb.ru||0)){fdb.r=Array.isArray(sv.r)?sv.r:[];fdb.ru=+sv.ru;chg=true}else if((fdb.ru||0)>(+sv.ru||0))up=true;
+  const lp=userDoc();if(+sv.pu>lp.pu&&sv.prof){try{localStorage.setItem(PK,JSON.stringify({...sv.prof,u:+sv.pu}))}catch(_){}fillProf();chg=true}else if(lp.pu>(+sv.pu||0))up=true;
+  if(chg){fStore();if(typeof renderFood==='function'&&$('v-food').classList.contains('on'))renderFood()}
+  return up}
+let upT=0,upBusy=false;
+function userPushSoon(){if(!syncCfg())return;clearTimeout(upT);upT=setTimeout(()=>userSync(true),2000)}
+async function userSync(push,keep){
+  const c=syncCfg();if(!c||upBusy)return;upBusy=true;clearTimeout(upT);
+  const base=c.url.replace(/\/+$/,'')+'/api/user',h={Authorization:'Bearer '+c.token};
+  try{
+    if(!push){const r=await fetch(base,{headers:h});if(r.status===404)return;if(!r.ok)throw new Error('HTTP '+r.status);push=userApply(await r.json())}
+    if(push){const body=JSON.stringify(userDoc());const r=await fetch(base,{method:'PUT',headers:{...h,'Content-Type':'application/json'},body,keepalive:!!keep&&body.length<60000});
+      if(!r.ok)throw new Error('HTTP '+r.status);if(!keep)userApply(await r.json())}
+  }catch(e){if(push)upT=setTimeout(()=>userSync(true),60000)}
+  finally{upBusy=false}}
+
 let syncing=false;
 async function cloudSync(force){
   const c=syncCfg();if(!c||syncing)return;syncing=true;
@@ -1100,11 +1126,11 @@ if(!window.claude){
   $('syncForm').addEventListener('submit',e=>{e.preventDefault();
     const url=$('syncUrl').value.trim(),token=$('syncTok').value.trim();
     if(!/^https:\/\//.test(url)){$('syncState').textContent='L\'adresse doit commencer par https://';return}
-    setSyncCfg({url,token,last:0});cloudSync(true)});
+    setSyncCfg({url,token,last:0});cloudSync(true);userSync(false)});
   $('syncNow').addEventListener('click',()=>cloudSync(true));
   $('syncOff').addEventListener('click',()=>{setSyncCfg(null);$('syncUrl').value='';$('syncTok').value='';$('syncState').textContent='Synchro désactivée (tes séances restent dans l\'app).'});
   let lastAuto=0;
-  const auto=()=>{if(document.visibilityState==='visible'&&Date.now()-lastAuto>10*60000){lastAuto=Date.now();cloudSync(false)}};
+  const auto=()=>{if(document.visibilityState==='hidden'){if(upT)userSync(true,true);return}if(Date.now()-lastAuto>10*60000){lastAuto=Date.now();cloudSync(false);userSync(false)}};
   document.addEventListener('visibilitychange',auto);
   setTimeout(auto,300);
 }
