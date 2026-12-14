@@ -188,6 +188,18 @@ button.pri{background:linear-gradient(120deg,#8B7CFF,#5f8bff 55%,#2FE6C9);color:
 .cal .c{min-height:30px;border-radius:7px;background:rgba(255,255,255,.035);display:flex;flex-direction:column;gap:2px;padding:2px}
 .cal .c button{min-height:24px;padding:0;border:0;border-radius:5px;font:700 10.5px Inter,system-ui,sans-serif;color:#07080D;background:var(--c);letter-spacing:-.02em;white-space:nowrap;overflow:hidden}
 .cal .c.today{outline:1px solid rgba(47,230,201,.5)}
+.krow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 14px}.krow3>div{padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.krow3 .num{font-size:22px;font-weight:700;white-space:nowrap}.krow3 span{font-size:12.5px;color:var(--soft)}
+.strows{display:grid;gap:2px}.strows>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:10px 2px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.strows b{display:flex;align-items:center;gap:8px;font-weight:600}.strows b i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.strows .v{font:700 17px "Space Grotesk",system-ui,sans-serif;text-align:right}.strows span{color:var(--soft);font-size:13px}.strows span:nth-child(3){text-align:right;grid-column:2}.strows span:nth-child(4){grid-row:2;grid-column:1}
+.mrow{padding:12px 0;border-top:1px solid var(--line)}.mrow:first-child{border-top:0}
+.mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.mh b{font-weight:600}.mh em{font-style:normal;font-size:12px;color:var(--acc2);margin-left:6px}.mh span{font:600 13.5px "JetBrains Mono",monospace;white-space:nowrap}
+.ab{display:flex;height:24px;border-radius:7px;overflow:hidden;margin:8px 0 6px}.ab i{display:flex;align-items:center;justify-content:center;height:100%;font:700 11px Inter,system-ui,sans-serif;color:#07080D;white-space:nowrap;overflow:hidden}
+.md{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}.md span{display:flex;align-items:center;gap:6px}.md i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+#spTabs{margin-top:10px}
+.sptab>div{display:grid;grid-template-columns:62px minmax(0,1fr) 54px 64px;gap:4px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px;font-variant-numeric:tabular-nums}
+.sptab b{font-weight:600;white-space:nowrap}.sptab .bw{height:8px;border-radius:4px;background:rgba(255,255,255,.05);overflow:hidden}.sptab .bw i{display:block;height:100%;border-radius:4px}
+.sptab .v{font-weight:700;text-align:right}.sptab span:nth-child(4){text-align:right;color:var(--soft)}.sptab span:nth-child(5){grid-column:2/-1;color:var(--faint);font-size:12px;margin-top:-4px}
 </style>
 </head>
 <body>
@@ -249,31 +261,13 @@ button.pri{background:linear-gradient(120deg,#8B7CFF,#5f8bff 55%,#2FE6C9);color:
   <div class="seg wide" id="range" role="group" aria-label="Période">
     <button data-v="12" aria-pressed="false">3 mois</button><button data-v="26" aria-pressed="true">6 mois</button><button data-v="52" aria-pressed="false">1 an</button><button data-v="0" aria-pressed="false">Tout</button>
   </div>
-  <section class="panel rise" style="--i:1">
-    <div class="chead"><div><h2>Heures par semaine</h2><p class="tip">Ligne blanche = moyenne sur 4 semaines. Touche une barre pour ouvrir la semaine.</p></div></div>
-    <svg class="chart" id="hoursChart" role="img" aria-label="Heures d'entraînement par semaine et par sport"></svg>
-    <div class="legend" id="legend1"></div>
-  </section>
-  <section class="panel rise" style="--i:2">
-    <div class="chead"><div><h2>Kilomètres par semaine</h2><p class="tip">Natation en km aussi (1 500 m = 1,5 km).</p></div></div>
-    <svg class="chart" id="kmChart" role="img" aria-label="Kilomètres par semaine et par sport"></svg>
-    <div class="legend" id="legend2"></div>
-  </section>
+  <section class="panel rise" style="--i:1" id="stTot"></section>
+  <section class="panel rise" style="--i:2"><h2>Mois par mois</h2><p class="tip">Le temps est écrit dans chaque morceau de barre, le détail exact juste en dessous.</p><div id="stMonths"></div></section>
   <section class="panel rise" style="--i:3" id="sportSec">
-    <div class="chead">
-      <div><h2>Par sport</h2><p class="tip">Sur la période choisie en haut. Allure calculée sur la durée totale des séances (pauses comprises).</p></div>
-      <div class="row"><div class="seg" id="spMode" role="group" aria-label="Regroupement"><button data-m="w" aria-pressed="true">Hebdo</button><button data-m="m" aria-pressed="false">Mensuel</button></div>
-      <div class="seg" id="spTabs" role="group" aria-label="Sport"></div></div>
-    </div>
+    <h2>Par sport</h2>
+    <div class="chips" id="spTabs" role="group" aria-label="Sport"></div>
     <div class="spstats" id="spStats"></div>
-    <h3 class="ct" id="spHt">Heures par semaine</h3>
-    <svg class="chart sm" id="spH" role="img" aria-label="Heures par semaine pour le sport choisi"></svg>
-    <h3 class="ct" id="spKt">Distance par semaine</h3>
-    <svg class="chart sm" id="spK" role="img" aria-label="Distance par semaine pour le sport choisi"></svg>
-  </section>
-  <section class="panel rise" style="--i:4">
-    <h2>Toutes les semaines</h2>
-    <div class="scroll"><table><thead id="tblHead"></thead><tbody id="tblBody"></tbody></table></div>
+    <div id="spMonths"></div>
   </section>
 </section>
 
@@ -560,7 +554,6 @@ const $=id=>document.getElementById(id);
 let toastT=0;
 function msg(t){$('msg').textContent=t;const el=$('toast');el.textContent=t;el.hidden=!t;clearTimeout(toastT);if(t)toastT=setTimeout(()=>{el.hidden=true},4500)}
 
-function legend(el){el.innerHTML=SPORTS.filter(s=>weeks.some(w=>w.by[s.k])).map(s=>`<span><i style="background:var(${s.v})"></i>${s.n}</span>`).join('')}
 
 function render(resetSel){
   weeks=weekly(acts);months=monthly(acts);
@@ -569,7 +562,7 @@ function render(resetSel){
   $('srcBadge').hidden=!isDemo;$('demoBar').hidden=!isDemo;byId=new Map(acts.map(a=>[a.id,a]));
   const first=new Date(Math.min(...acts.map(a=>a.start))),last=new Date(Math.max(...acts.map(a=>a.start)));
   $('summary').textContent=`${acts.length} séances du ${short(first)} ${first.getFullYear()} au ${short(last)} ${last.getFullYear()}`+(isDemo?' (données de démo)':'');
-  wkShown=WK_PAGE;renderWeeks();lastMonth=null;renderKpis();renderWeek();anim=true;drawCharts();anim=false;renderTable();legend($('legend1'));legend($('legend2'));actShown=ACT_PAGE;renderActs();
+  wkShown=WK_PAGE;renderWeeks();lastMonth=null;renderKpis();renderWeek();renderStats();actShown=ACT_PAGE;renderActs();
 }
 function renderWeek(){
   const i=weeks.findIndex(w=>w.key===sel),w=weeks[i],p=weeks[i-1];
@@ -589,8 +582,7 @@ function renderWeek(){
   $('wkActs').innerHTML=w.acts.length?w.acts.map(a=>actRow(a,true)).join(''):'<p class="note">Aucune séance cette semaine.</p>';
   renderDays(w);
 }
-let rangeN=26,anim=false,months=[],spMode='w';
-function visible(){return rangeN?weeks.slice(-rangeN):weeks}
+let rangeN=26,months=[];
 // période équivalente en mois : 12 sem → 3 mois, 26 → 6, 52 → 12, Tout → tout
 function visibleMonths(){const n={12:3,26:6,52:12}[rangeN];return n?months.slice(-n):months}
 function ringSvg(f,v,size,sw,cls){
@@ -642,50 +634,6 @@ function renderKpis(){
   $('kpis').innerHTML=`<h2 class="mtitle">${esc(lbl.charAt(0).toUpperCase()+lbl.slice(1))}${ongoing?' <span>· mois en cours</span>':''}</h2><div class="krow">${k.slice(0,3).map(card).join('')}</div>`+(k.length>3?`<div class="krow">${k.slice(3).map((x,j)=>card(x,j+3)).join('')}</div>`:'');
   k.forEach((x,i)=>countUp($('kpis').querySelector(`[data-i="${i}"]`),x[1],x[2]));
 }
-// axe : pas « rond » (1, 2, 2,5, 5 × 10^n) et 2 à 5 graduations qui couvrent v
-function niceAxis(v){if(!(v>0))v=1;const raw=v/5,p=10**Math.floor(Math.log10(raw)),r=raw/p;
-  const step=(r<=1?1:r<=2?2:r<=2.5?2.5:r<=5?5:10)*p,n=Math.max(2,Math.ceil(v/step-1e-9));return {max:step*n,n}}
-
-// mode 'w' = semaines (weeks), 'm' = mois (months)
-function drawStack(svg,vals,unitFmt,withAvg,mode='w'){
-  const W=svg.clientWidth||600,H=svg.clientHeight||280,L=44,R=8,T=10,B=26;
-  const M=mode==='m',all=M?months:weeks,ws=M?visibleMonths():visible(),n=ws.length,iw=W-L-R,ih=H-T-B,bw=iw/Math.max(1,n);
-  const lbl=w=>M?MONTHS[w.m]+' '+w.y:weekLabel(w.key);
-  const totals=ws.map(w=>SPORTS.reduce((s,sp)=>s+vals(w,sp.k),0));
-  const {max,n:nt}=niceAxis(Math.max(...totals));
-  let g='';
-  for(let t=0;t<=nt;t++){const v=max*t/nt,y=T+ih-ih*t/nt;g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+4}" text-anchor="end">${unitFmt(v)}</text>`}
-  const step=Math.ceil(n/Math.max(2,Math.floor(iw/56)));
-  ws.forEach((w,i)=>{
-    const x=L+i*bw,pad=Math.max(Math.min(4,bw*0.18),(bw-44)/2);   // barres de 44 px max quand il y a peu de semaines
-    let y=T+ih;
-    for(const sp of SPORTS){const v=vals(w,sp.k);if(!v)continue;const h=v/max*ih;y-=h;g+=`<rect class="b" style="--d:${Math.round(i*Math.min(14,500/n))}" x="${x+pad}" y="${y}" width="${Math.max(1,bw-2*pad)}" height="${Math.max(0,h-1.5)}" rx="${Math.min(3,bw/6)}" fill="url(#${svg.id}-${sp.k})"/>`}
-    if((n-1-i)%step===0){let t;if(M)t=MO[w.m]+(w.m===0||i===0?' '+String(w.y).slice(2):'');else{const d=parseKey(w.key);t=n>60?String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getFullYear()).slice(2):d.getDate()+'/'+(d.getMonth()+1)}
-      g+=`<text x="${Math.min(x+bw/2,W-R)}" y="${H-8}" text-anchor="${x+bw/2>W-R-24?'end':'middle'}">${t}</text>`}
-  });
-  if(withAvg){
-    const off=all.length-n,span=M?3:4;let pts=[];   // moyenne glissante : 4 semaines ou 3 mois
-    ws.forEach((w,i)=>{const j=off+i,sl=all.slice(Math.max(0,j-span+1),j+1);const a=sl.reduce((s,x)=>s+SPORTS.reduce((t,sp)=>t+vals(x,sp.k),0),0)/sl.length;pts.push(`${L+i*bw+bw/2},${T+ih-a/max*ih}`)});
-    g+=`<polyline class="avg" pathLength="1" points="${pts.join(' ')}" fill="none" stroke="#fff" stroke-width="6" stroke-opacity=".12" stroke-linejoin="round" stroke-linecap="round"/><polyline class="avg" pathLength="1" points="${pts.join(' ')}" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".9" stroke-linejoin="round" stroke-linecap="round"/>`;
-  }
-  ws.forEach((w,i)=>{g+=`<rect class="hit"${M?'':` data-k="${w.key}"`} x="${L+i*bw}" y="${T}" width="${bw}" height="${ih}"><title>${esc(lbl(w))} : ${esc(unitFmt(totals[i],true))}</title></rect>`});
-  const defs='<defs>'+SPORTS.map(sp=>`<linearGradient id="${svg.id}-${sp.k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(${sp.v})"/><stop offset="1" style="stop-color:var(${sp.v});stop-opacity:.55"/></linearGradient>`).join('')+'</defs>';
-  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.classList.toggle('grow',anim);
-  svg.innerHTML=defs+`<rect class="sel" y="${T}" width="${bw}" height="${ih}" rx="4" visibility="hidden"/>`+g;
-  svg._geo={L,bw,keys:ws.map(w=>w.key)};placeSel(svg);
-}
-function placeSel(svg){const r=svg.querySelector('.sel'),g=svg._geo;if(!r||!g)return;const i=g.keys.indexOf(sel);
-  if(i<0)r.setAttribute('visibility','hidden');else{r.setAttribute('x',g.L+i*g.bw);r.setAttribute('visibility','visible')}}
-function moveSel(){for(const id of ['hoursChart','kmChart','spH','spK'])placeSel($(id))}
-const axKm=(v,full)=>full?fmtKm(v):v<10?String(Math.round(v*10)/10):String(Math.round(v));
-let chartsDirty=true;
-function drawCharts(){
-  if(!$('v-stats').classList.contains('on')){chartsDirty=true;return}
-  chartsDirty=false;
-  drawStack($('hoursChart'),(w,k)=>(w.by[k]?.sec||0)/3600,(v,full)=>full?fmtH(v*3600):Math.round(v*10)/10+'h',true);
-  drawStack($('kmChart'),(w,k)=>w.by[k]?.km||0,axKm,false);
-  drawSport();
-}
 // ---------- Par sport ----------
 let spSel=null;
 function paceTxt(k,sec,km){
@@ -695,42 +643,47 @@ function paceTxt(k,sec,km){
   if(k==='swim'){const p=sec/(km*10);return Math.floor(p/60)+':'+pad(Math.round(p%60)%60)+' /100 m'}
   return '–';
 }
-function drawSport(){
-  const used=SPORTS.filter(s=>weeks.some(w=>w.by[s.k]));
+let statsDirty=true;
+const hh=s=>fmtH(s).replace(' h ','h');
+function stBar(by,sec,max,used){   // barre annotée : temps écrit dans chaque morceau assez large
+  return `<div class="ab" style="width:${sec?Math.max(3,sec/max*100).toFixed(2):0}%">${used.filter(s=>by[s.k]).map(s=>{const v=by[s.k].sec;return `<i style="width:${(v/sec*100).toFixed(2)}%;background:var(${s.v})">${v/max>.14?esc(hh(v)):''}</i>`}).join('')}</div>`;
+}
+function renderStats(){
+  if(!$('v-stats').classList.contains('on')){statsDirty=true;return}
+  statsDirty=false;
+  const ms=visibleMonths();if(!ms.length)return;
+  const from=new Date(ms[0].y,ms[0].m,1).getTime(),pa=acts.filter(a=>a.start>=from);
+  const used=SPORTS.filter(s=>pa.some(a=>a.sport===s.k));
+  const T={sec:0,km:0,n:0,by:{}};
+  for(const a of pa){T.sec+=a.sec;T.km+=a.km;T.n++;const b=T.by[a.sport]||(T.by[a.sport]={sec:0,km:0,n:0,kmSec:0});b.sec+=a.sec;b.km+=a.km;b.n++;if(a.km)b.kmSec+=a.sec}
+  const nW=Math.max(1,(Date.now()-from)/(7*864e5));
+  const lbl=MO[ms[0].m]+' '+ms[0].y+' → aujourd\'hui';
+  $('stTot').innerHTML=`<h2>Sur la période</h2><p class="tip">${esc(lbl)}</p>
+    <div class="krow3"><div><div class="num">${esc(hh(T.sec))}</div><span>au total</span></div><div><div class="num">${esc(fmtKm(T.km))}</div><span>distance</span></div><div><div class="num">${esc(hh(T.sec/nW))}</div><span>par semaine</span></div></div>
+    <div class="strows">${used.map(s=>{const b=T.by[s.k];const p=paceTxt(s.k,b.kmSec,b.km);
+      return `<div style="--c:var(${s.v})"><b><i></i>${s.n}</b><span class="v">${esc(hh(b.sec))}</span><span>${b.km?esc(fmtKm(b.km)):''}</span><span>${b.n} séance${b.n>1?'s':''}${p!=='–'?' · '+esc(p):''}</span></div>`}).join('')}</div>`;
+  const rev=[...ms].reverse(),max=Math.max(1,...rev.map(m=>m.sec)),cur=new Date();
+  $('stMonths').innerHTML=rev.map(m=>{const on=m.y===cur.getFullYear()&&m.m===cur.getMonth();
+    return `<div class="mrow"><div class="mh"><b>${esc(MONTHS[m.m].replace(/^./,c=>c.toUpperCase()))} ${m.y}${on?' <em>en cours</em>':''}</b><span>${m.sec?esc(hh(m.sec)):'–'}${m.km?' · '+esc(fmtKm(m.km)):''} · ${m.n} séance${m.n>1?'s':''}</span></div>${m.sec?stBar(m.by,m.sec,max,used):''}<div class="md">${used.filter(s=>m.by[s.k]).map(s=>`<span style="--c:var(${s.v})"><i></i>${s.n} ${esc(hh(m.by[s.k].sec))}${m.by[s.k].km?' · '+esc(fmtKm(m.by[s.k].km)):''}</span>`).join('')}</div></div>`}).join('');
+  // par sport
   if(!used.length){$('sportSec').hidden=true;return}
   $('sportSec').hidden=false;
-  if(!spSel||!used.find(s=>s.k===spSel)){const tot=k=>weeks.reduce((a,w)=>a+(w.by[k]?.sec||0),0);spSel=used.reduce((b,s)=>tot(s.k)>tot(b.k)?s:b).k}
-  $('spTabs').innerHTML=used.map(s=>`<button data-k="${s.k}" aria-pressed="${s.k===spSel}">${s.n}</button>`).join('');
-  const sp=SP[spSel],M=spMode==='m',ws=M?visibleMonths():visible();
-  for(const b of $('spMode').children)b.setAttribute('aria-pressed',b.dataset.m===spMode);
-  // séances de la période affichée
-  const from=M?new Date(ws[0].y,ws[0].m,1).getTime():parseKey(ws[0].key).getTime();
-  let sec=0,km=0,n=0,kmSec=0,longest=null,best=null;
-  for(const a of acts){if(a.sport!==spSel||a.start<from)continue;sec+=a.sec;km+=a.km;n++;if(a.km)kmSec+=a.sec;if(!longest||a.sec>longest.sec)longest=a}
-  for(const w of ws){const b=w.by[spSel];if(b&&(!best||b.sec>best.sec))best={sec:b.sec,w}}
-  // moyenne sur les périodes complètes : sans la semaine/le mois en cours, ni le 1er mois de l'historique (souvent partiel)
-  const cur=M?(()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)})():dkey(monday(new Date()));
-  let full=ws.filter(w=>w.key!==cur);if(M&&full.length>1&&full[0].key===months[0].key)full=full.slice(1);if(!full.length)full=ws;
-  const avg=full.reduce((a,w)=>a+(w.by[spSel]?.sec||0),0)/full.length;
-  const st=[[fmtH(sec),'Total'],[fmtH(avg),(M?'Moyenne / mois':'Moyenne / semaine')+` (${full.length} ${M?'mois complets':'sem. terminées'})`],[String(n),'Séances']];
-  if(km)st.push([fmtKm(km),'Distance'],[paceTxt(spSel,kmSec,km),spSel==='bike'?'Vitesse moyenne':'Allure moyenne']);
-  if(longest)st.push([fmtH(longest.sec),'Plus longue séance · '+short(new Date(longest.start))]);
-  if(best)st.push([fmtH(best.sec),M?'Meilleur mois · '+MONTHS[best.w.m]:'Meilleure semaine · '+short(parseKey(best.w.key))]);
+  if(!spSel||!used.find(s=>s.k===spSel))spSel=used.reduce((b,s)=>T.by[s.k].sec>T.by[b.k].sec?s:b).k;
+  $('spTabs').innerHTML=used.map(s=>`<button data-k="${s.k}" aria-pressed="${s.k===spSel}">${EMO[s.k]} ${s.n}</button>`).join('');
+  const sp=SP[spSel],b=T.by[spSel];let longest=null;for(const a of pa)if(a.sport===spSel&&(!longest||a.sec>longest.sec))longest=a;
+  // moyenne sur les mois complets : sans le mois en cours ni le 1er mois de l'historique (souvent partiel)
+  const ck=cur.getFullYear()+'-'+pad(cur.getMonth()+1);let full=ms.filter(m=>m.key!==ck);if(full.length>1&&full[0].key===months[0].key)full=full.slice(1);if(!full.length)full=ms;
+  const avg=full.reduce((t,m)=>t+(m.by[spSel]?.sec||0),0)/full.length;
+  const st=[[hh(b.sec),'Total'],[hh(avg),`Moyenne / mois (${full.length} mois complet${full.length>1?'s':''})`],[String(b.n),'Séances']];
+  if(b.km)st.push([fmtKm(b.km),'Distance'],[paceTxt(spSel,b.kmSec,b.km),spSel==='bike'?'Vitesse moyenne':'Allure moyenne']);
+  if(longest)st.push([hh(longest.sec),'Plus longue · '+short(new Date(longest.start))]);
   $('spStats').style.setProperty('--c',`var(${sp.v})`);
   $('spStats').innerHTML=st.map(x=>`<div><div class="num">${esc(x[0])}</div><span>${esc(x[1])}</span></div>`).join('');
-  const hasKm=weeks.some(w=>w.by[spSel]?.km);
-  $('spHt').textContent=M?'Heures par mois':'Heures par semaine';$('spKt').textContent=M?'Distance par mois':'Distance par semaine';
-  $('spK').previousElementSibling.hidden=$('spK').hidden=!hasKm;
-  drawStack($('spH'),(w,k)=>k===spSel?(w.by[k]?.sec||0)/3600:0,(v,full)=>full?fmtH(v*3600):Math.round(v*10)/10+'h',true,spMode);
-  if(hasKm)drawStack($('spK'),(w,k)=>k===spSel?w.by[k]?.km||0:0,axKm,false,spMode);
+  const smax=Math.max(1,...ms.map(m=>m.by[spSel]?.sec||0));
+  $('spMonths').innerHTML=`<div class="sptab">${rev.map(m=>{const x=m.by[spSel];return `<div><b>${esc(MO[m.m])} ${String(m.y).slice(2)}</b><span class="bw"><i style="width:${x?(x.sec/smax*100).toFixed(1):0}%;background:var(${sp.v})"></i></span><span class="v">${x?esc(hh(x.sec)):'–'}</span><span>${x&&x.km?esc(fmtKm(x.km)):''}</span><span>${x?x.n+' séance'+(x.n>1?'s':''):''}</span></div>`}).join('')}</div>`;
 }
-function renderTable(){
-  const used=SPORTS.filter(s=>weeks.some(w=>w.by[s.k]));
-  $('tblHead').innerHTML='<tr><th>Semaine</th><th>Total</th><th>km</th>'+used.map(s=>`<th>${s.n}</th>`).join('')+'</tr>';
-  $('tblBody').innerHTML=[...weeks].reverse().map(w=>`<tr data-k="${w.key}" class="${w.key===sel?'cur':''}"><td>${esc(weekLabel(w.key))}</td><td class="mono"><b>${w.sec?esc(fmtH(w.sec)):'–'}</b></td><td class="mono">${w.km?esc(fmtKm(w.km)):'–'}</td>`+used.map(s=>`<td class="mono">${w.by[s.k]?esc(fmtH(w.by[s.k].sec)):'–'}</td>`).join('')+'</tr>').join('');
-}
-function select(k){if(!k)return;if(view!=='home')location.hash='#home';if(k===sel)return;sel=k;renderKpis();renderWeek();moveSel();
-  for(const tr of $('tblBody').children)tr.classList.toggle('cur',tr.dataset.k===sel);window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function select(k){if(!k)return;if(view!=='home')location.hash='#home';if(k===sel)return;sel=k;renderKpis();renderWeek();
+  window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 
 let busy=false;
 async function importFiles(files){
@@ -759,10 +712,8 @@ dz.addEventListener('dragleave',()=>dz.classList.remove('on'));
 dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');importFiles([...e.dataTransfer.files])});
 $('prev').addEventListener('click',()=>{const i=weeks.findIndex(w=>w.key===sel);if(i>0)select(weeks[i-1].key)});
 $('next').addEventListener('click',()=>{const i=weeks.findIndex(w=>w.key===sel);if(i<weeks.length-1)select(weeks[i+1].key)});
-$('range').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rangeN=+b.dataset.v;for(const x of $('range').children)x.setAttribute('aria-pressed',x===b);anim=true;drawCharts();anim=false});
-for(const id of ['hoursChart','kmChart','spH','spK'])$(id).addEventListener('click',e=>select(e.target.dataset?.k));
-$('spMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===spMode)return;spMode=b.dataset.m;anim=true;drawSport();anim=false});
-$('spTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.k===spSel)return;spSel=b.dataset.k;anim=true;drawSport();anim=false});
+$('range').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rangeN=+b.dataset.v;for(const x of $('range').children)x.setAttribute('aria-pressed',x===b);renderStats()});
+$('spTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.k===spSel)return;spSel=b.dataset.k;renderStats()});
 $('actFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.k===actSport)return;actSport=b.dataset.k;actShown=ACT_PAGE;renderActs();window.scrollTo(0,0)});
 $('actMore').addEventListener('click',()=>{actShown+=ACT_PAGE;renderActs()});
 $('wkMore').addEventListener('click',()=>{wkShown+=WK_PAGE;renderWeeks()});
@@ -772,7 +723,6 @@ for(const id of ['wkActs','actList'])$(id).addEventListener('click',e=>{const b=
 $('shClose').addEventListener('click',()=>$('sheet').close());
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').close()});   // clic sur le fond
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
-$('tblBody').addEventListener('click',e=>select(e.target.closest('tr')?.dataset.k));
 let armed=false;
 $('clear').addEventListener('click',async()=>{
   if(isDemo){msg('Rien à effacer : ce sont des données de démo.');return}
@@ -783,10 +733,6 @@ $('clear').addEventListener('click',async()=>{
   try{localStorage.removeItem(LS)}catch(e){}
   acts=demo();isDemo=true;render(true);msg('Données effacées.');
 });
-let lastW=0,raf=0;
-const rz=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(!w||w===lastW)return;lastW=w;
-  cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(weeks.length)drawCharts()})});rz.observe($('hoursChart'));
-
 // ---------- Navigation (onglets) ----------
 const VIEWS={home:'Ma semaine',weeks:'Semaines',acts:'Séances',stats:'Statistiques',set:'Réglages'};
 let view='';
@@ -797,7 +743,7 @@ function show(v){
   for(const a of document.querySelectorAll('.tabbar a'))a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('vtitle').textContent=VIEWS[v];
   const now=new Date();$('eyebrow').textContent=v==='home'?now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):(isDemo?'Données de démo':acts.length+' séances');
-  if(v==='stats'&&chartsDirty){anim=true;drawCharts();anim=false}
+  if(v==='stats'&&statsDirty)renderStats();
   if(changed)window.scrollTo(0,0);
 }
 // ---------- Semaines (liste + calendrier) ----------
