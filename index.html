@@ -219,6 +219,7 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
 .fslist .t{white-space:normal;font-size:14px;line-height:1.3}.fslist small{display:block;color:var(--soft);font-size:12px}.fslist b{font:600 13px "JetBrains Mono",monospace;white-space:nowrap;align-self:center}
 .fslist h4{margin:8px 2px 0;font:600 12px "JetBrains Mono",monospace;color:var(--faint)}
 .fscam video{width:100%;max-height:240px;border-radius:14px;background:#000;object-fit:cover}
+.camwrap{position:relative}.camframe{position:absolute;left:10%;right:10%;top:30%;bottom:30%;border:2px solid rgba(255,255,255,.85);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.25);pointer-events:none}
 #fSheet{max-height:92vh}
 .zones{grid-column:1/-1;display:grid;gap:6px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.zones>span{font-size:12.5px;color:var(--soft)}
 .zr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}.zr .bw{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}.zr .bw i{display:block;height:100%}.zr em{font-style:normal;color:var(--soft);white-space:nowrap}
@@ -368,7 +369,7 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
     <h2 id="fsTitle">Ajouter un aliment</h2>
     <div class="chips" id="fsMeal" role="group" aria-label="Repas"></div>
     <form id="fsForm" class="fsrow"><input id="fsQ" type="search" placeholder="Rechercher : riz, banane, yaourt…" autocomplete="off" enterkeyhint="search"><button type="button" id="fsScan" aria-label="Scanner un code-barres">▥ Scan</button></form>
-    <div class="fscam" id="fsCam" hidden><video id="fsVideo" playsinline muted></video><p class="note" id="fsCamMsg">Vise le code-barres…</p><div class="row"><input id="fsCode" type="text" inputmode="numeric" placeholder="ou tape le code" style="flex:1"><button type="button" id="fsCodeGo">OK</button><button type="button" id="fsCamStop">Fermer</button></div></div>
+    <div class="fscam" id="fsCam" hidden><div class="camwrap"><video id="fsVideo" playsinline muted></video><i class="camframe"></i></div><p class="note" id="fsCamMsg">Vise le code-barres…</p><div class="row"><input id="fsCode" type="text" inputmode="numeric" placeholder="ou tape le code" style="flex:1"><button type="button" id="fsCodeGo">OK</button><button type="button" id="fsCamStop">Fermer</button></div></div>
     <div id="fsRes" class="fslist"></div>
     <button type="button" id="fsOff" class="wide">Chercher dans les produits du commerce (Open Food Facts)</button>
   </div>
@@ -995,24 +996,40 @@ async function byCode(code){
   try{const j=await offFetch('product',code);const x=j&&j.status===1?fromOff({...j.product,code}):null;
     if(x)pick(x);else{$('fsCam').hidden=false;$('fsCamMsg').textContent='Produit '+code+' introuvable ou sans valeurs nutritionnelles dans Open Food Facts.'}}
   catch(e){$('fsCam').hidden=false;$('fsCamMsg').textContent='Open Food Facts ne répond pas ('+(e.name==='AbortError'?'délai dépassé':e.message||'réseau')+'). Tu peux chercher l\'aliment par son nom.'}}
-// scan : BarcodeDetector natif si dispo, sinon ZXing (chargé à la demande)
-let stream=null,scanT=0,zx=null;
-function stopCam(){clearInterval(scanT);scanT=0;try{zx&&zx.reset()}catch(_){}zx=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('fsVideo').srcObject=null}
+// scan : on capture une bande centrale de l'image (agrandie) et on la décode
+// avec BarcodeDetector si dispo, sinon ZXing ; rotation 90° une image sur deux
+let stream=null,scanT=0,scanOn=0;
+function stopCam(){scanOn++;clearTimeout(scanT);scanT=0;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('fsVideo').srcObject=null}
 function loadZX(){return window.ZXing?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='vendor/zxing.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
 $('fsScan').addEventListener('click',async()=>{
-  stopCam();$('fsCam').hidden=false;$('fsCamMsg').textContent='Ouverture de la caméra…';const v=$('fsVideo');
-  const CAM={video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false};
+  stopCam();const run=scanOn;$('fsCam').hidden=false;$('fsCamMsg').textContent='Ouverture de la caméra…';const v=$('fsVideo');
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('fsCamMsg').textContent='Caméra indisponible ici : tape le code sous le code-barres.';return}
   try{
-    if('BarcodeDetector' in window){
-      const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
-      stream=await navigator.mediaDevices.getUserMedia(CAM);v.srcObject=stream;await v.play();$('fsCamMsg').textContent='Vise le code-barres…';
-      scanT=setInterval(async()=>{try{const r=await det.detect(v);if(r[0]&&r[0].rawValue)byCode(r[0].rawValue)}catch(_){}},250);
-    }else{
-      await loadZX();const H=new Map();H.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);H.set(ZXing.DecodeHintType.TRY_HARDER,true);
-      zx=new ZXing.BrowserMultiFormatReader(H);$('fsCamMsg').textContent='Vise le code-barres…';
-      await zx.decodeFromConstraints(CAM,v,(res)=>{if(res)byCode(res.getText())});
-    }
+    let det=null,zr=null;
+    if('BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('ean_13'))det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e'].filter(x=>f.includes(x))})}catch(_){}}
+    if(!det){await loadZX();const H=new Map();H.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);H.set(ZXing.DecodeHintType.TRY_HARDER,true);zr=new ZXing.MultiFormatReader();zr.setHints(H)}
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:false});
+    if(run!==scanOn){st.getTracks().forEach(t=>t.stop());return}
+    stream=st;v.srcObject=st;await v.play();
+    try{const tr=st.getVideoTracks()[0],cap=tr.getCapabilities&&tr.getCapabilities();if(cap&&cap.focusMode&&cap.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(_){}
+    $('fsCamMsg').textContent='Place le code-barres dans le cadre, à 10–15 cm.';
+    const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});let n=0,busy=false;
+    const tick=async()=>{if(run!==scanOn)return;
+      if(!busy&&v.readyState>=2&&v.videoWidth){busy=true;n++;
+        try{const W=v.videoWidth,Hh=v.videoHeight,rot=n%2===0;
+          // zone visible = centre ; bande de 80 % de large × 40 % de haut (ou l'inverse en rotation)
+          const sw=Math.round((rot?0.4:0.8)*Math.min(W,Hh*1.4)),sh=Math.round((rot?0.8:0.4)*Math.min(W,Hh*1.4)*(rot?1:1)),sx=Math.max(0,(W-sw)>>1),sy=Math.max(0,(Hh-Math.min(sh,Hh))>>1),h2=Math.min(sh,Hh);
+          const scale=Math.min(2,1200/Math.max(sw,h2));
+          if(rot){cv.width=Math.round(h2*scale);cv.height=Math.round(sw*scale);cx.setTransform(1,0,0,1,0,0);cx.translate(cv.width,0);cx.rotate(Math.PI/2);cx.drawImage(v,sx,sy,sw,h2,0,0,sw*scale,h2*scale)}
+          else{cv.width=Math.round(sw*scale);cv.height=Math.round(h2*scale);cx.setTransform(1,0,0,1,0,0);cx.drawImage(v,sx,sy,sw,h2,0,0,cv.width,cv.height)}
+          let code='';
+          if(det){const r=await det.detect(cv);code=r[0]&&r[0].rawValue||''}
+          else{try{code=zr.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(cv)))).getText()}catch(_){}}
+          if(code&&run===scanOn){byCode(code);return}
+          if(n%20===0)$('fsCamMsg').textContent='Recherche du code-barres… (rapproche ou éloigne doucement, évite les reflets)';
+        }catch(_){}finally{busy=false}}
+      scanT=setTimeout(tick,120)};
+    tick();
   }catch(e){stopCam();$('fsCamMsg').textContent='Caméra refusée ou indisponible : tape le code sous le code-barres.'}
 });
 $('fsCamStop').addEventListener('click',()=>{stopCam();$('fsCam').hidden=true});
