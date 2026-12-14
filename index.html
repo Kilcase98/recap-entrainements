@@ -322,6 +322,7 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
       <label>Sexe<select id="pfSex"><option value="h">Homme</option><option value="f">Femme</option></select></label>
       <label>Journée hors sport<select id="pfAct"><option value="1.3">Plutôt assis (bureau)</option><option value="1.5">Debout / en mouvement</option><option value="1.7">Métier physique</option></select></label>
       <label>Objectif<select id="pfGoal"><option value="-400">Perte de poids (≈ −0,35 kg/sem.)</option><option value="0">Maintien</option><option value="250">Prise de masse</option></select></label>
+      <label>Calories de sport comptées<select id="pfSpt"><option value="1">100 %</option><option value="0.75">75 % (prudent)</option><option value="0.5">50 %</option></select></label>
       <div class="row"><button class="pri" type="submit">Enregistrer</button><span class="note" id="pfState"></span></div>
     </form>
   </section>
@@ -924,9 +925,9 @@ function trainKcal(a,kg){
 function needs(dk){
   const p=prof();if(!p)return null;
   const bmr=10*p.kg+6.25*p.cm-5*p.age+(p.sex==='f'?-161:5),base=bmr*p.act;
-  const day=acts.filter(a=>dkey(new Date(a.start))===dk&&!isDemo),train=day.reduce((t,a)=>t+trainKcal(a,p.kg),0);
+  const spt=p.spt>0&&p.spt<=1?p.spt:0.75,day=acts.filter(a=>dkey(new Date(a.start))===dk&&!isDemo),train=day.reduce((t,a)=>t+trainKcal(a,p.kg),0)*spt;
   const target=Math.max(1200,base+train+p.goal),P=1.8*p.kg,F=Math.max(0.8*p.kg,target*0.25/9),C=Math.max(0,(target-P*4-F*9)/4);
-  return {bmr,base,train,day,target,P,F,C,goal:p.goal,kg:p.kg};
+  return {bmr,base,train,spt,day,target,P,F,C,goal:p.goal,kg:p.kg};
 }
 const tot=list=>list.reduce((t,e)=>{const q=e.g/100;t.k+=e.k*q;t.p+=e.p*q;t.c+=e.c*q;t.f+=e.f*q;return t},{k:0,p:0,c:0,f:0});
 function renderFood(){
@@ -937,7 +938,7 @@ function renderFood(){
   $('fNoProf').hidden=!!N;$('fSum').hidden=!N;
   if(N){const left=N.target-T.k,f=Math.min(1,T.k/N.target),r=44,c=2*Math.PI*r;
     $('fSum').innerHTML=`<div class="ftop"><div class="fring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="9"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${left<0?'var(--down)':'var(--acc2)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}"/></svg><div class="in"><div class="num">${kc(Math.abs(left))}</div><span>${left>=0?'kcal restantes':'kcal en trop'}</span></div></div>
-      <div class="fcal"><b>${kc(T.k)}</b> mangées sur <b>${kc(N.target)}</b> kcal<br>Base ${kc(N.base)} + séances ${kc(N.train)}${N.goal?` ${N.goal<0?'−':'+'} ${kc(Math.abs(N.goal))} (objectif)`:''}${N.day.length?'<br>'+N.day.map(a=>esc(SP[a.sport].n)+' '+esc(dur(a.sec))).join(' · '):'<br>Pas de séance ce jour'}</div></div>
+      <div class="fcal"><b>${kc(T.k)}</b> mangées sur <b>${kc(N.target)}</b> kcal<br>Base ${kc(N.base)} + séances ${kc(N.train)}${N.spt<1?` (${Math.round(N.spt*100)} %)`:''}${N.goal?` ${N.goal<0?'−':'+'} ${kc(Math.abs(N.goal))} (objectif)`:''}${N.day.length?'<br>'+N.day.map(a=>esc(SP[a.sport].n)+' '+esc(dur(a.sec))).join(' · '):'<br>Pas de séance ce jour'}</div></div>
       <div class="macs">${[['Glucides',T.c,N.C,'--bike'],['Protéines',T.p,N.P,'--run'],['Lipides',T.f,N.F,'--str']].map(([n,v,t,col])=>`<div class="mac"><span>${n}</span><span class="bw"><i style="width:${Math.min(100,v/t*100).toFixed(1)}%;background:var(${col})"></i></span><span>${r0(v)} / ${r0(t)} g</span></div>`).join('')}</div>
       <p class="tip" style="margin-top:10px">Glucides du jour : ${(N.C/N.kg).toFixed(1).replace('.',',')} g/kg · protéines ${(N.P/N.kg).toFixed(1).replace('.',',')} g/kg</p>`}
   $('fMeals').innerHTML=MEALS.map((n,m)=>{const items=list.map((e,i)=>[e,i]).filter(([e])=>e.m===m),t=tot(items.map(x=>x[0]));
@@ -949,9 +950,9 @@ $('fMeals').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),
   if(a)openFood(+a.dataset.add);
   if(d){const dk=dkey(fDate),l=fdb.d[dk]||[];l.splice(+d.dataset.del,1);if(!l.length)delete fdb.d[dk];fSave();renderFood()}});
 // profil
-(()=>{const p=prof();if(p){$('pfKg').value=p.kg;$('pfCm').value=p.cm;$('pfAge').value=p.age;$('pfSex').value=p.sex;$('pfAct').value=String(p.act);$('pfGoal').value=String(p.goal)}})();
+(()=>{const p=prof();if(p){$('pfKg').value=p.kg;$('pfCm').value=p.cm;$('pfAge').value=p.age;$('pfSex').value=p.sex;$('pfAct').value=String(p.act);$('pfGoal').value=String(p.goal);$('pfSpt').value=String(p.spt>0&&p.spt<=1?p.spt:0.75)}else $('pfSpt').value='0.75'})();
 $('profForm').addEventListener('submit',e=>{e.preventDefault();
-  const p={kg:+$('pfKg').value.replace(',','.'),cm:+$('pfCm').value,age:+$('pfAge').value,sex:$('pfSex').value,act:+$('pfAct').value,goal:+$('pfGoal').value};
+  const p={kg:+$('pfKg').value.replace(',','.'),cm:+$('pfCm').value,age:+$('pfAge').value,sex:$('pfSex').value,act:+$('pfAct').value,goal:+$('pfGoal').value,spt:+$('pfSpt').value};
   if(!(p.kg>=30&&p.kg<=250&&p.cm>=120&&p.cm<=230&&p.age>=14&&p.age<=99)){$('pfState').textContent='Vérifie les valeurs.';return}
   try{localStorage.setItem(PK,JSON.stringify(p))}catch(_){}$('pfState').textContent='Enregistré.';msg('Profil enregistré : objectifs nutrition mis à jour.')});
 // --- feuille d'ajout ---
