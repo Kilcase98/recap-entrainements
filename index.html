@@ -37,7 +37,7 @@ h2{font-size:20px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
 @media(hover:hover) and (min-width:861px){.panel{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}}
 @media(hover:none),(max-width:860px){:root{--glass:rgba(20,23,34,.82)}}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
-main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 header{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:22px}
 .sub{color:var(--soft);margin:0}
 .panel{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 20px 60px -30px rgba(0,0,0,.8)}
@@ -136,26 +136,61 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
  @keyframes dash{to{stroke-dashoffset:0}}
  .split i{transition:flex-grow .5s}
 }
+.apphead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.apphead h1{font-size:34px;margin:0}
+.eyebrow{margin:0;font:600 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.view{display:none}.view.on{display:block}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);max-width:640px;margin:0 auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(10,12,19,.9);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+@media(min-width:641px){.tabbar{bottom:14px;border:1px solid var(--line2);border-radius:22px;padding-bottom:6px}}
+.tabbar a{display:grid;justify-items:center;align-content:center;gap:3px;min-height:50px;border-radius:14px;font:600 11px Inter,system-ui,sans-serif;color:var(--faint);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:color .2s}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar a[aria-current=page]{color:var(--ink)}.tabbar a[aria-current=page] svg{stroke:var(--acc2);filter:drop-shadow(0 0 8px rgba(47,230,201,.5))}
+.tabbar a:focus-visible{outline:2px solid var(--acc2);outline-offset:-2px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:20px}
+.day{display:grid;justify-items:center;gap:4px;font:600 11px "JetBrains Mono",monospace;color:var(--soft)}
+.day .col{position:relative;display:flex;flex-direction:column-reverse;width:100%;max-width:34px;height:64px;border-radius:9px;background:rgba(255,255,255,.04);overflow:hidden}
+.day .col i{display:block;width:100%}
+.day.today{color:var(--ink)}.day.today .col{outline:1.5px solid rgba(47,230,201,.6);outline-offset:1px}
+.day small{font-size:10.5px;color:var(--faint);font-weight:500;white-space:nowrap}
+.alist{display:grid;gap:8px;margin-top:10px}
+.act{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 12px;text-align:left;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.025)}
+.act .t{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act .s{display:block;font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act .v{text-align:right;font:600 14px "JetBrains Mono",monospace;white-space:nowrap}.act .v small{display:block;font-size:12px;color:var(--soft);font-weight:500}
+.ico{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font-size:20px;background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:38px;border-radius:99px;font-size:14px;padding:0 14px}
+.chips button[aria-pressed=true]{background:linear-gradient(120deg,rgba(139,124,255,.4),rgba(47,230,201,.3));border-color:rgba(47,230,201,.5);color:#fff}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 4px 4px}.mhead h2{font-size:17px;margin:0;white-space:nowrap}.mhead span{font:500 12.5px "JetBrains Mono",monospace;color:var(--soft);text-align:right}
+.more{width:100%;margin-top:14px}
+.seg.wide{display:flex;margin-bottom:14px}.seg.wide button{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;max-width:min(92vw,520px);padding:12px 16px;border-radius:14px;background:rgba(18,22,32,.96);border:1px solid rgba(47,230,201,.4);color:var(--ink);font-size:14px;box-shadow:0 14px 40px -12px rgba(0,0,0,.9)}
+.sheet{width:min(100%,560px);max-width:100%;max-height:85vh;margin:auto auto 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));border:1px solid var(--line2);border-bottom:0;border-radius:24px 24px 0 0;background:#11141D;color:var(--ink)}
+@media(min-width:641px){.sheet{margin:auto;border-bottom:1px solid var(--line2);border-radius:24px;padding-bottom:20px}}
+.sheet::backdrop{background:rgba(0,0,0,.55)}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 14px}
+.shhead{display:flex;gap:14px;align-items:center;margin-bottom:16px}.shhead .ico{width:52px;height:52px;font-size:26px;border-radius:16px}.shhead h2{margin:0;font-size:19px}
+.shgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.shgrid>div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.shgrid .num{font-size:20px;font-weight:700}.shgrid span{display:block;font-size:12.5px;color:var(--soft)}
+button.pri{background:linear-gradient(120deg,#8B7CFF,#5f8bff 55%,#2FE6C9);color:#07080D;font-weight:700;border:0}button.wide{width:100%}
+#v-set .panel h2{margin-bottom:8px}#v-set details{margin-top:12px}
 </style>
 </head>
 <body>
 <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div>
 <main>
-<header class="rise">
+<header class="apphead">
   <div>
-    <h1>Récap hebdo d'entraînement</h1>
-    <p class="sub" id="summary">Heures et kilomètres par sport, semaine après semaine.</p>
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 id="vtitle">Ma semaine</h1>
   </div>
-  <div class="row">
-    <span class="badge" id="srcBadge" hidden>Données de démo</span>
-    <label class="btn" for="file">Importer un CSV<input id="file" type="file" accept=".csv,text/csv" multiple></label>
-  </div>
+  <span class="badge" id="srcBadge" hidden>Démo</span>
 </header>
 
-<div class="demo" id="demoBar" hidden role="note"><div><b>Données fictives</b> — ces chiffres ne sont pas les tiens. Importe ton export Garmin ou Strava pour voir tes vraies séances.</div><label class="btn" for="file2">Importer mon CSV<input id="file2" type="file" accept=".csv,text/csv" multiple></label></div>
-<section class="kpis" id="kpis"></section>
-<section class="hero">
-  <div class="panel rise" style="--i:2">
+<!-- ===== Accueil ===== -->
+<section class="view" id="v-home" data-view="home">
+  <div class="demo" id="demoBar" hidden role="note"><div><b>Données fictives</b> — ces chiffres ne sont pas les tiens. Branche la synchro Garmin ou importe ton CSV dans Réglages.</div><label class="btn" for="file2">Importer mon CSV<input id="file2" type="file" accept=".csv,text/csv" multiple></label></div>
+  <div class="panel rise" style="--i:1">
     <div class="weeknav">
       <button id="prev" aria-label="Semaine précédente">‹</button>
       <div class="lbl" id="weekLbl"></div>
@@ -165,80 +200,105 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <div class="ring" id="ring"></div>
       <div>
         <div class="big num" id="wkHours"></div>
-        <div class="row" style="margin-top:12px;gap:10px">
-          <span id="wkDelta" class="delta"></span>
-        </div>
+        <div style="margin-top:12px"><span id="wkDelta" class="delta"></span><p class="tip" id="wkDeltaN" style="font-size:12.5px;margin-top:4px"></p></div>
       </div>
     </div>
+    <div class="days" id="wkDays" aria-label="Heures par jour"></div>
     <div class="sports" id="wkSports"></div>
   </div>
-  <div class="panel rise" style="--i:3">
+  <div class="panel rise" style="--i:2">
     <h2>Séances de la semaine</h2>
-    <div class="scroll"><table class="acts"><thead><tr><th>Jour</th><th>Séance</th><th>Durée</th><th>Distance</th></tr></thead><tbody id="wkActs"></tbody></table></div>
+    <div class="alist" id="wkActs"></div>
   </div>
+  <section class="kpis rise" style="--i:3" id="kpis"></section>
 </section>
 
-<section class="panel rise" style="--i:4">
-  <div class="chead">
-    <div><h2>Heures par semaine</h2><p class="tip">Barres empilées par sport, ligne = moyenne glissante 4 semaines. Clique une barre pour voir la semaine.</p></div>
-    <div class="seg" id="range" role="group" aria-label="Période">
-      <button data-v="12" aria-pressed="false">12 sem</button><button data-v="26" aria-pressed="true">26 sem</button><button data-v="52" aria-pressed="false">52 sem</button><button data-v="0" aria-pressed="false">Tout</button>
+<!-- ===== Séances ===== -->
+<section class="view" id="v-acts" data-view="acts">
+  <div class="chips" id="actFilter" role="group" aria-label="Filtrer par sport"></div>
+  <div id="actList"></div>
+  <button id="actMore" class="more" hidden>Afficher plus</button>
+</section>
+
+<!-- ===== Stats ===== -->
+<section class="view" id="v-stats" data-view="stats">
+  <div class="seg wide" id="range" role="group" aria-label="Période">
+    <button data-v="12" aria-pressed="false">3 mois</button><button data-v="26" aria-pressed="true">6 mois</button><button data-v="52" aria-pressed="false">1 an</button><button data-v="0" aria-pressed="false">Tout</button>
+  </div>
+  <section class="panel rise" style="--i:1">
+    <div class="chead"><div><h2>Heures par semaine</h2><p class="tip">Ligne blanche = moyenne sur 4 semaines. Touche une barre pour ouvrir la semaine.</p></div></div>
+    <svg class="chart" id="hoursChart" role="img" aria-label="Heures d'entraînement par semaine et par sport"></svg>
+    <div class="legend" id="legend1"></div>
+  </section>
+  <section class="panel rise" style="--i:2">
+    <div class="chead"><div><h2>Kilomètres par semaine</h2><p class="tip">Natation en km aussi (1 500 m = 1,5 km).</p></div></div>
+    <svg class="chart" id="kmChart" role="img" aria-label="Kilomètres par semaine et par sport"></svg>
+    <div class="legend" id="legend2"></div>
+  </section>
+  <section class="panel rise" style="--i:3" id="sportSec">
+    <div class="chead">
+      <div><h2>Par sport</h2><p class="tip">Sur la période choisie en haut. Allure calculée sur la durée totale des séances (pauses comprises).</p></div>
+      <div class="row"><div class="seg" id="spMode" role="group" aria-label="Regroupement"><button data-m="w" aria-pressed="true">Hebdo</button><button data-m="m" aria-pressed="false">Mensuel</button></div>
+      <div class="seg" id="spTabs" role="group" aria-label="Sport"></div></div>
     </div>
-  </div>
-  <svg class="chart" id="hoursChart" role="img" aria-label="Heures d'entraînement par semaine et par sport"></svg>
-  <div class="legend" id="legend1"></div>
+    <div class="spstats" id="spStats"></div>
+    <h3 class="ct" id="spHt">Heures par semaine</h3>
+    <svg class="chart sm" id="spH" role="img" aria-label="Heures par semaine pour le sport choisi"></svg>
+    <h3 class="ct" id="spKt">Distance par semaine</h3>
+    <svg class="chart sm" id="spK" role="img" aria-label="Distance par semaine pour le sport choisi"></svg>
+  </section>
+  <section class="panel rise" style="--i:4">
+    <h2>Toutes les semaines</h2>
+    <div class="scroll"><table><thead id="tblHead"></thead><tbody id="tblBody"></tbody></table></div>
+  </section>
 </section>
 
-<section class="panel rise" style="--i:5">
-  <div class="chead">
-    <div><h2>Kilomètres par semaine</h2><p class="tip">Natation en km aussi (1 500 m = 1,5 km).</p></div>
-  </div>
-  <svg class="chart" id="kmChart" role="img" aria-label="Kilomètres par semaine et par sport"></svg>
-  <div class="legend" id="legend2"></div>
-</section>
-
-<section class="panel rise" style="--i:6" id="sportSec">
-  <div class="chead">
-    <div><h2>Par sport</h2><p class="tip">Sur la période choisie plus haut (12 sem = 3 mois, 26 sem = 6 mois, 52 sem = 12 mois). Allure calculée sur la durée totale des séances (pauses comprises).</p></div>
-    <div class="row"><div class="seg" id="spMode" role="group" aria-label="Regroupement"><button data-m="w" aria-pressed="true">Hebdo</button><button data-m="m" aria-pressed="false">Mensuel</button></div>
-    <div class="seg" id="spTabs" role="group" aria-label="Sport"></div></div>
-  </div>
-  <div class="spstats" id="spStats"></div>
-  <h3 class="ct" id="spHt">Heures par semaine</h3>
-  <svg class="chart sm" id="spH" role="img" aria-label="Heures par semaine pour le sport choisi"></svg>
-  <h3 class="ct" id="spKt">Distance par semaine</h3>
-  <svg class="chart sm" id="spK" role="img" aria-label="Distance par semaine pour le sport choisi"></svg>
-</section>
-
-<section class="panel rise" style="--i:7">
-  <h2>Toutes les semaines</h2>
-  <div class="scroll"><table><thead id="tblHead"></thead><tbody id="tblBody"></tbody></table></div>
-</section>
-
-<section class="panel rise" style="--i:7">
-  <details id="help">
-    <summary>Importer mes vraies données (Strava / Garmin)</summary>
-    <p><b>Strava</b> : strava.com → Paramètres → Mon compte → « Télécharger ou supprimer votre compte » → Demander une archive. Dans le zip reçu par mail, importe <span class="mono">activities.csv</span>.</p>
-    <p><b>Garmin Connect</b> : connect.garmin.com → Activités → Toutes les activités → Exporter CSV (fais défiler jusqu'en bas avant pour charger tout l'historique).</p>
-    <p class="note">Tu peux importer les deux : les séances en double (même sport, départ à moins de 15 min d'écart) sont fusionnées. Les données restent dans ton compte, sur cette page.</p>
-    <div class="drop" id="drop">Glisse un ou plusieurs fichiers CSV ici.</div>
-    <div class="row" style="margin-top:12px">
-      <button id="clear">Effacer mes données importées</button>
-    </div>
-  </details>
-  <details id="syncBox" hidden>
-    <summary>Synchro automatique Garmin</summary>
-    <p class="note">Ton serveur (Cloudflare Worker) récupère tes séances Garmin toutes les 3 h. Colle ici son adresse et ton code secret : l'app se met à jour à chaque ouverture.</p>
+<!-- ===== Réglages ===== -->
+<section class="view" id="v-set" data-view="set">
+  <section class="panel" id="syncBox" hidden>
+    <h2>Synchro automatique Garmin</h2>
+    <p class="note">Ton serveur récupère tes séances Garmin toutes les 3 h. L'app se met à jour à chaque ouverture.</p>
     <form id="syncForm" class="sform">
       <label>Adresse du serveur<input id="syncUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://recap-sync.xxx.workers.dev" required></label>
       <label>Code secret<input id="syncTok" type="password" autocomplete="off" minlength="16" required></label>
       <div class="row"><button class="pri" type="submit">Enregistrer et synchroniser</button><button type="button" id="syncNow">Synchroniser maintenant</button><button type="button" id="syncOff">Désactiver</button></div>
     </form>
     <p class="note" id="syncState"></p>
-  </details>
-  <div class="msg" id="msg" role="status"></div>
+  </section>
+  <section class="panel">
+    <h2>Mes données</h2>
+    <p class="sub" id="summary">Heures et kilomètres par sport, semaine après semaine.</p>
+    <div class="row" style="margin-top:12px">
+      <label class="btn" for="file">Importer un CSV<input id="file" type="file" accept=".csv,text/csv" multiple></label>
+      <button id="clear">Effacer mes données importées</button>
+    </div>
+    <details id="help">
+      <summary>Comment exporter mes séances (Strava / Garmin) ?</summary>
+      <p><b>Garmin Connect</b> : connect.garmin.com → Activités → Toutes les activités → Exporter CSV (fais défiler jusqu'en bas avant pour charger tout l'historique).</p>
+      <p><b>Strava</b> : strava.com → Paramètres → Mon compte → « Télécharger ou supprimer votre compte » → Demander une archive. Dans le zip reçu par mail, importe <span class="mono">activities.csv</span>.</p>
+      <p class="note">Tu peux importer les deux : les séances en double (même sport, départ à moins de 15 min d'écart) sont fusionnées.</p>
+      <div class="drop" id="drop">Glisse un ou plusieurs fichiers CSV ici.</div>
+    </details>
+    <div class="msg" id="msg" role="status"></div>
+  </section>
 </section>
 </main>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<dialog class="sheet" id="sheet" aria-labelledby="shName">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="shhead"><span class="ico" id="shIco"></span><div><h2 id="shName"></h2><p class="sub" id="shDate"></p></div></div>
+  <div class="shgrid" id="shGrid"></div>
+  <button id="shClose" class="pri wide">Fermer</button>
+</dialog>
+
+<nav class="tabbar" aria-label="Navigation">
+  <a href="#home" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
+  <a href="#acts" data-v="acts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Séances</a>
+  <a href="#stats" data-v="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</a>
+  <a href="#set" data-v="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</a>
+</nav>
 
 <script>
 {
@@ -416,7 +476,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const MO=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const DAY=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
 const short=d=>d.getDate()+' '+MO[d.getMonth()];
-function weekLabel(k){const a=parseKey(k),b=addDays(a,6);return short(a)+' – '+short(b)+' '+b.getFullYear()}
+function weekLabel(k){const a=parseKey(k),b=addDays(a,6);return (a.getMonth()===b.getMonth()?a.getDate():short(a))+' – '+short(b)+' '+b.getFullYear()}
 
 // ---------- Demo ----------
 function demo(){
@@ -437,7 +497,7 @@ function demo(){
 
 // ---------- Storage (db par utilisateur, repli localStorage) ----------
 const LS='recap-hebdo-acts-v1';
-let db=null,uid=null,acts=[],isDemo=true,weeks=[],sel=null;
+let db=null,uid=null,acts=[],isDemo=true,weeks=[],sel=null,byId=new Map();
 function lsGet(){try{const v=JSON.parse(localStorage.getItem(LS)||'[]');return Array.isArray(v)?v.map(clean).filter(Boolean):[]}catch(e){return []}}
 function lsSet(a){try{localStorage.setItem(LS,JSON.stringify(a))}catch(e){}}
 function byWeek(list){const m={};for(const a of list){const k=dkey(monday(new Date(a.start)));(m[k]=m[k]||[]).push(a)}return m}
@@ -472,33 +532,37 @@ async function loadCloud(){
 
 // ---------- UI ----------
 const $=id=>document.getElementById(id);
-const msg=t=>$('msg').textContent=t;
+let toastT=0;
+function msg(t){$('msg').textContent=t;const el=$('toast');el.textContent=t;el.hidden=!t;clearTimeout(toastT);if(t)toastT=setTimeout(()=>{el.hidden=true},4500)}
 
 function legend(el){el.innerHTML=SPORTS.filter(s=>weeks.some(w=>w.by[s.k])).map(s=>`<span><i style="background:var(${s.v})"></i>${s.n}</span>`).join('')}
 
 function render(resetSel){
   weeks=weekly(acts);months=monthly(acts);
   if(!weeks.length){$('summary').textContent='Aucune séance. Importe ton CSV Strava ou Garmin.';return}
-  if(resetSel||!sel||!weeks.find(w=>w.key===sel)){const L=weeks.length;sel=weeks[L-1].key;if(!weeks[L-1].n&&L>1)sel=weeks[L-2].key}
-  $('srcBadge').hidden=!isDemo;$('demoBar').hidden=!isDemo;
+  if(resetSel||!sel||!weeks.find(w=>w.key===sel))sel=weeks[weeks.length-1].key;   // accueil = semaine en cours
+  $('srcBadge').hidden=!isDemo;$('demoBar').hidden=!isDemo;byId=new Map(acts.map(a=>[a.id,a]));
   const first=new Date(Math.min(...acts.map(a=>a.start))),last=new Date(Math.max(...acts.map(a=>a.start)));
   $('summary').textContent=`${acts.length} séances du ${short(first)} ${first.getFullYear()} au ${short(last)} ${last.getFullYear()}`+(isDemo?' (données de démo)':'');
-  lastMonth=null;renderKpis();renderWeek();anim=true;drawCharts();anim=false;renderTable();legend($('legend1'));legend($('legend2'));
+  lastMonth=null;renderKpis();renderWeek();anim=true;drawCharts();anim=false;renderTable();legend($('legend1'));legend($('legend2'));actShown=ACT_PAGE;renderActs();
 }
 function renderWeek(){
   const i=weeks.findIndex(w=>w.key===sel),w=weeks[i],p=weeks[i-1];
   $('weekLbl').textContent=(i===weeks.length-1?'Cette semaine · ':'')+weekLabel(w.key);
   $('prev').disabled=i<=0;$('next').disabled=i>=weeks.length-1;
   $('wkHours').innerHTML=esc(fmtH(w.sec))+'<small>'+esc(fmtKm(w.km))+'</small>';
-  if(p){const d=w.sec-p.sec,pct=p.sec?Math.round(d/p.sec*100):null;
+  if(p){// semaine en cours : comparée à la semaine précédente au même moment (lundi matin ≠ semaine complète)
+    const ongoing=i===weeks.length-1,cut=Date.now()-7*864e5,ps=ongoing?p.acts.reduce((t,a)=>a.start<=cut?t+a.sec:t,0):p.sec;
+    const d=w.sec-ps,pct=ps?Math.round(d/ps*100):null;
     $('wkDelta').className='delta '+(d>=0?'up':'down');
-    $('wkDelta').textContent=(d>=0?'+':'−')+fmtH(Math.abs(d))+(pct!=null?` (${d>=0?'+':''}${pct} %)`:'')+' vs sem. préc.';}
-  else $('wkDelta').textContent='';
+    $('wkDelta').textContent=(d>=0?'+':'−')+fmtH(Math.abs(d))+(pct!=null?` (${d>=0?'+':''}${pct} %)`:'');$('wkDeltaN').textContent=ongoing?'vs semaine dernière, même jour même heure':'vs semaine précédente';}
+  else $('wkDelta').textContent=$('wkDeltaN').textContent='';
   const used=SPORTS.filter(s=>w.by[s.k]);
   $('wkSports').innerHTML=used.length?used.map((s,j)=>{const b=w.by[s.k],f=b.sec/w.sec;return `<div class="sp rise" style="--c:var(${s.v});--i:${j}">${ringSvg(f,s.v,46,5,'mini')}<div><b>${s.n}</b><div class="num">${esc(fmtH(b.sec))}</div><span>${b.km?esc(fmtKm(b.km))+' · ':''}${b.n} séance${b.n>1?'s':''}</span></div></div>`}).join(''):'<p class="note">Repos cette semaine.</p>';
   $('ring').innerHTML=donutSvg(w)+`<div class="in"><div class="num">${w.n}</div><span>séance${w.n>1?'s':''}</span></div>`;
   animateRings();
-  $('wkActs').innerHTML=w.acts.length?w.acts.map(a=>{const d=new Date(a.start);return `<tr><td>${DAY[d.getDay()]} ${d.getDate()}</td><td><span class="dot" style="background:var(${SP[a.sport].v})"></span>${esc(a.name)}</td><td class="mono">${esc(fmtH(a.sec))}</td><td class="mono">${a.km?esc(fmtKm(a.km)):'–'}</td></tr>`}).join(''):'<tr><td colspan="4" class="note">Aucune séance.</td></tr>';
+  $('wkActs').innerHTML=w.acts.length?w.acts.map(a=>actRow(a,true)).join(''):'<p class="note">Aucune séance cette semaine.</p>';
+  renderDays(w);
 }
 let rangeN=26,anim=false,months=[],spMode='w';
 function visible(){return rangeN?weeks.slice(-rangeN):weeks}
@@ -589,7 +653,10 @@ function placeSel(svg){const r=svg.querySelector('.sel'),g=svg._geo;if(!r||!g)re
   if(i<0)r.setAttribute('visibility','hidden');else{r.setAttribute('x',g.L+i*g.bw);r.setAttribute('visibility','visible')}}
 function moveSel(){for(const id of ['hoursChart','kmChart','spH','spK'])placeSel($(id))}
 const axKm=(v,full)=>full?fmtKm(v):v<10?String(Math.round(v*10)/10):String(Math.round(v));
+let chartsDirty=true;
 function drawCharts(){
+  if(!$('v-stats').classList.contains('on')){chartsDirty=true;return}
+  chartsDirty=false;
   drawStack($('hoursChart'),(w,k)=>(w.by[k]?.sec||0)/3600,(v,full)=>full?fmtH(v*3600):Math.round(v*10)/10+'h',true);
   drawStack($('kmChart'),(w,k)=>w.by[k]?.km||0,axKm,false);
   drawSport();
@@ -637,7 +704,7 @@ function renderTable(){
   $('tblHead').innerHTML='<tr><th>Semaine</th><th>Total</th><th>km</th>'+used.map(s=>`<th>${s.n}</th>`).join('')+'</tr>';
   $('tblBody').innerHTML=[...weeks].reverse().map(w=>`<tr data-k="${w.key}" class="${w.key===sel?'cur':''}"><td>${esc(weekLabel(w.key))}</td><td class="mono"><b>${w.sec?esc(fmtH(w.sec)):'–'}</b></td><td class="mono">${w.km?esc(fmtKm(w.km)):'–'}</td>`+used.map(s=>`<td class="mono">${w.by[s.k]?esc(fmtH(w.by[s.k].sec)):'–'}</td>`).join('')+'</tr>').join('');
 }
-function select(k){if(!k||k===sel)return;sel=k;renderKpis();renderWeek();moveSel();
+function select(k){if(!k)return;if(view!=='home')location.hash='#home';if(k===sel)return;sel=k;renderKpis();renderWeek();moveSel();
   for(const tr of $('tblBody').children)tr.classList.toggle('cur',tr.dataset.k===sel);window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 
 let busy=false;
@@ -671,6 +738,12 @@ $('range').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 for(const id of ['hoursChart','kmChart','spH','spK'])$(id).addEventListener('click',e=>select(e.target.dataset?.k));
 $('spMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===spMode)return;spMode=b.dataset.m;anim=true;drawSport();anim=false});
 $('spTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.k===spSel)return;spSel=b.dataset.k;anim=true;drawSport();anim=false});
+$('actFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.k===actSport)return;actSport=b.dataset.k;actShown=ACT_PAGE;renderActs();window.scrollTo(0,0)});
+$('actMore').addEventListener('click',()=>{actShown+=ACT_PAGE;renderActs()});
+for(const id of ['wkActs','actList'])$(id).addEventListener('click',e=>{const b=e.target.closest('.act');if(b)openAct(b.dataset.id)});
+$('shClose').addEventListener('click',()=>$('sheet').close());
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').close()});   // clic sur le fond
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 $('tblBody').addEventListener('click',e=>select(e.target.closest('tr')?.dataset.k));
 let armed=false;
 $('clear').addEventListener('click',async()=>{
@@ -683,8 +756,66 @@ $('clear').addEventListener('click',async()=>{
   acts=demo();isDemo=true;render(true);msg('Données effacées.');
 });
 let lastW=0,raf=0;
-const rz=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w===lastW)return;lastW=w;
+const rz=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(!w||w===lastW)return;lastW=w;
   cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(weeks.length)drawCharts()})});rz.observe($('hoursChart'));
+
+// ---------- Navigation (onglets) ----------
+const VIEWS={home:'Ma semaine',acts:'Séances',stats:'Statistiques',set:'Réglages'};
+let view='';
+function show(v){
+  if(!VIEWS[v])v='home';
+  const changed=v!==view;view=v;
+  for(const el of document.querySelectorAll('.view'))el.classList.toggle('on',el.dataset.view===v);
+  for(const a of document.querySelectorAll('.tabbar a'))a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  $('vtitle').textContent=VIEWS[v];
+  const now=new Date();$('eyebrow').textContent=v==='home'?now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):(isDemo?'Données de démo':acts.length+' séances');
+  if(v==='stats'&&chartsDirty){anim=true;drawCharts();anim=false}
+  if(changed)window.scrollTo(0,0);
+}
+// ---------- Séances ----------
+const EMO={run:'🏃',bike:'🚴',swim:'🏊',str:'🏋️',oth:'⚡'};
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+function actRow(a,inWeek){
+  const d=new Date(a.start),sp=SP[a.sport],p=paceTxt(a.sport,a.sec,a.km);
+  const when=inWeek?DAY[d.getDay()]+' '+d.getDate()+' · '+hm(d):DAY[d.getDay()]+' '+d.getDate()+' '+MO[d.getMonth()]+' · '+hm(d);
+  return `<button class="act" data-id="${esc(a.id)}" style="--c:var(${sp.v})"><span class="ico" aria-hidden="true">${EMO[a.sport]}</span><span><span class="t">${esc(a.name)}</span><span class="s">${esc(when)}${p!=='–'?' · '+esc(p):''}</span></span><span class="v">${esc(fmtH(a.sec))}<small>${a.km?esc(fmtKm(a.km)):sp.n}</small></span></button>`;
+}
+function renderDays(w){
+  const m=parseKey(w.key),today=dkey(new Date()),per=Array.from({length:7},()=>({sec:0,by:{}}));
+  for(const a of w.acts){const i=(new Date(a.start).getDay()+6)%7,x=per[i];x.sec+=a.sec;x.by[a.sport]=(x.by[a.sport]||0)+a.sec}
+  const max=Math.max(5400,...per.map(x=>x.sec));   // échelle : au moins 1 h 30
+  $('wkDays').innerHTML=per.map((x,i)=>{const d=addDays(m,i);
+    const bars=SPORTS.filter(s=>x.by[s.k]).map(s=>`<i style="height:${(x.by[s.k]/max*100).toFixed(1)}%;background:var(${s.v})"></i>`).join('');
+    return `<div class="day${dkey(d)===today?' today':''}"><span>${'LMMJVSD'[i]}</span><div class="col">${bars}</div><small>${x.sec?esc(fmtH(x.sec).replace(' h ','h')):'·'}</small></div>`}).join('');
+}
+const ACT_PAGE=60;let actSport='all',actShown=ACT_PAGE;
+function renderActs(){
+  const used=SPORTS.filter(s=>acts.some(a=>a.sport===s.k));
+  if(actSport!=='all'&&!used.find(s=>s.k===actSport))actSport='all';
+  $('actFilter').innerHTML=[['all','Tout'],...used.map(s=>[s.k,EMO[s.k]+' '+s.n])].map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===actSport}">${n}</button>`).join('');
+  const list=acts.filter(a=>actSport==='all'||a.sport===actSport).sort((a,b)=>b.start-a.start);
+  if(!list.length){$('actList').innerHTML='<p class="note">Aucune séance.</p>';$('actMore').hidden=true;return}
+  // totaux par mois (sur toute la liste filtrée, pas seulement la partie affichée)
+  const tot={};for(const a of list){const d=new Date(a.start),k=d.getFullYear()+'-'+d.getMonth(),t=tot[k]||(tot[k]={sec:0,km:0,n:0});t.sec+=a.sec;t.km+=a.km;t.n++}
+  let h='',cur='';
+  for(const a of list.slice(0,actShown)){const d=new Date(a.start),k=d.getFullYear()+'-'+d.getMonth();
+    if(k!==cur){if(cur)h+='</div>';cur=k;const t=tot[k];
+      h+=`<div class="mhead"><h2>${MONTHS[d.getMonth()].replace(/^./,c=>c.toUpperCase())} ${d.getFullYear()}</h2><span>${esc(fmtH(t.sec))}${t.km?' · '+esc(fmtKm(t.km)):''} · ${t.n} séance${t.n>1?'s':''}</span></div><div class="alist">`}
+    h+=actRow(a,false)}
+  $('actList').innerHTML=h+'</div>';
+  const left=list.length-actShown;$('actMore').hidden=left<=0;$('actMore').textContent=`Afficher plus (${left} restantes)`;
+}
+function openAct(id){
+  const a=byId.get(id);if(!a)return;const d=new Date(a.start),sp=SP[a.sport];
+  $('shIco').textContent=EMO[a.sport];$('shIco').style.setProperty('--c',`var(${sp.v})`);
+  $('shName').textContent=a.name;
+  $('shDate').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+hm(d);
+  const g=[[fmtH(a.sec),'Durée'],[a.km?fmtKm(a.km):'–','Distance']];
+  const p=paceTxt(a.sport,a.sec,a.km);if(p!=='–')g.push([p,a.sport==='bike'?'Vitesse moyenne':'Allure moyenne']);
+  g.push([sp.n,a.type&&a.type!==a.sport?a.type.replace(/_/g,' '):'Sport'],[a.src==='demo'?'Démo':a.src,'Source']);
+  $('shGrid').innerHTML=g.map(x=>`<div><div class="num">${esc(x[0])}</div><span>${esc(x[1])}</span></div>`).join('');
+  if(typeof $('sheet').showModal==='function')$('sheet').showModal();else $('sheet').setAttribute('open','');
+}
 
 // ---------- Synchro automatique (serveur Cloudflare Worker) ----------
 const SK='recap-sync-v1';
@@ -706,7 +837,7 @@ async function cloudSync(force){
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
     if(force){st('Synchro Garmin en cours…');const r=await fetch(base+'/api/sync',{method:'POST',headers:h,signal:ctl.signal});if(r.status===401)throw new Error('code secret refusé');}
     // on relit depuis le mois précédant la dernière synchro (rattrape les séances arrivées en retard)
-    let since='';if(c.last){const d=new Date(c.last);d.setDate(1);d.setMonth(d.getMonth()-1);since=d.getFullYear()+'-'+pad(d.getMonth()+1)}
+    let since='';if(c.last&&c.complete){const d=new Date(c.last);d.setDate(1);d.setMonth(d.getMonth()-1);since=d.getFullYear()+'-'+pad(d.getMonth()+1)}
     const r=await fetch(base+'/api/activities'+(since?'?since='+since:''),{headers:h,signal:ctl.signal});clearTimeout(tm);
     if(r.status===401)throw new Error('code secret refusé');
     if(!r.ok)throw new Error('serveur HTTP '+r.status);
@@ -715,8 +846,8 @@ async function cloudSync(force){
     const merged=dedupe([...baseActs,...list]),changed=Object.keys(byWeek(merged.filter(a=>before.get(a.id)!==a.km)));
     const n=merged.length-baseActs.length;
     if(changed.length||isDemo&&merged.length){acts=merged;isDemo=false;await save(acts,changed).catch(()=>{});render(!n?false:true)}
-    c.last=Date.now();setSyncCfg(c);
-    const s=body.state||{},when=s.lastSync?new Date(s.lastSync):null;
+    const s=body.state||{};c.last=Date.now();c.complete=s.backfillDone!==false;setSyncCfg(c);
+    const when=s.lastSync?new Date(s.lastSync):null;
     st(`Dernière synchro serveur : ${when?when.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'jamais'}`+(s.backfillDone===false?' · historique en cours de récupération':'')+(s.lastError?` · ⚠ ${s.lastError}`:'')+` · ${n} nouvelle${n>1?'s':''} séance${n>1?'s':''}`);
     if(n)msg(`Synchro Garmin : ${n} nouvelle${n>1?'s':''} séance${n>1?'s':''}.`);
   }catch(e){st('Synchro impossible : '+(e.name==='AbortError'?'délai dépassé':e.message)+'. Tes données déjà importées restent disponibles.')}
@@ -740,6 +871,7 @@ if(!window.claude){
 const local=lsGet();
 if(local.length){acts=local;isDemo=false}else{acts=demo();isDemo=true}
 render(true);
+show(location.hash.slice(1));
 if(window.claude&&claude.use)loadCloud();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}

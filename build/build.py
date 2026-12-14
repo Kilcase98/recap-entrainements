@@ -17,8 +17,8 @@ rep('<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n'
     '<link rel="icon" type="image/png" href="icons/icon-192.png">')
 # encoche / barre d'accueil iPhone
-rep('main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:28px 16px 72px}',
-    'main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}')
+rep('main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:24px 16px 120px}',
+    'main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}')
 # hors ligne + stockage persistant
 rep('if(window.claude&&claude.use)loadCloud();',
     "if(window.claude&&claude.use)loadCloud();\n"
