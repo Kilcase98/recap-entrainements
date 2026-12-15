@@ -107,6 +107,18 @@ label.btn input{position:absolute;opacity:0;width:1px;height:1px}
 .race{align-self:flex-start;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .race b{font-size:20px;color:#FFB86B}.race span{font-size:10px;color:var(--soft)}
 .race.hh{display:none}
+.pvh1{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.pvh1 h2{font-size:19px}
+.pvj{flex:none;display:flex;flex-direction:column;align-items:center;padding:8px 12px;border-radius:14px;background:rgba(255,138,76,.12)}.pvj b{font-size:18px;color:#FF8A4C}.pvj span{font-size:10px;color:var(--soft)}
+.pvp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.pvp div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);display:grid}.pvp b{font-size:20px}.pvp span{font-size:11px;color:var(--soft)}
+.pvchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding:2px}.pvchips::-webkit-scrollbar{display:none}
+.pvchips button{flex:none;min-height:36px;min-width:46px;padding:0 10px;border-radius:99px;font:600 12.5px "JetBrains Mono",monospace}.pvchips button.on{background:#FF8A4C;color:#07080D;border-color:#FF8A4C}.pvchips button.old{color:var(--faint)}
+.pvw{padding:14px 16px;margin-bottom:10px}#v-plan .pvw>summary{list-style:none;display:block;min-height:0}.pvw>summary::-webkit-details-marker{display:none}
+.pvw.cur{border-color:rgba(255,138,76,.45)}.pvw.old{opacity:.75}
+.pvt{display:flex;align-items:baseline;gap:8px}.pvt b{font:700 17px "Space Grotesk"}.pvt span{font-size:13px;color:var(--soft)}.pvt em{font-style:normal;font-size:11px;font-weight:600;color:#FF8A4C;margin-left:auto}
+.pvs{display:flex;align-items:baseline;gap:8px;margin-top:4px;font-size:14px}.pvs small{font-size:11.5px;color:var(--soft)}.pvs .pvn{margin-left:auto;font-size:12px;color:var(--soft)}
+.pvw .wbar{height:6px;margin:8px 0 2px}.pvw[open] .wbar{margin-bottom:8px}
+.wrace{display:inline-block;align-self:flex-start;margin-top:2px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;color:#07080D;background:#FFB86B}
+
 .wss{padding:16px}.wsd{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.wsd:first-of-type{border-top:0}
 .wd{flex:none;width:34px;display:flex;flex-direction:column;align-items:center;font:600 10px Inter;color:var(--soft);text-transform:capitalize}.wd b{font:600 16px "Space Grotesk";color:var(--ink)}
 .wd.td{color:#FFB86B}.wd.td b{color:#FFB86B}.wd.past b{color:var(--soft)}
@@ -224,9 +236,9 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .apphead h1{font-size:34px;margin:0}
 .eyebrow{margin:0;font:600 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
 .view{display:none}.view.on{display:block}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);max-width:640px;margin:0 auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(10,12,19,.9);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:640px;margin:0 auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(10,12,19,.9);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 @media(min-width:641px){.tabbar{bottom:14px;border:1px solid var(--line2);border-radius:22px;padding-bottom:6px}}
-.tabbar a{display:grid;justify-items:center;align-content:center;gap:3px;min-height:50px;border-radius:14px;font:600 11px Inter,system-ui,sans-serif;color:var(--faint);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:color .2s}
+.tabbar a{display:grid;justify-items:center;align-content:center;gap:3px;min-height:50px;border-radius:14px;font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap;color:var(--faint);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:color .2s}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar a[aria-current=page]{color:var(--ink)}.tabbar a[aria-current=page] svg{stroke:var(--acc2);filter:drop-shadow(0 0 8px rgba(47,230,201,.5))}
 .tabbar a:focus-visible{outline:2px solid var(--acc2);outline-offset:-2px}
@@ -383,6 +395,11 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
 </section>
 
 <!-- ===== Stats ===== -->
+<section class="view" id="v-plan" data-view="plan">
+  <div class="panel rise pvh" style="--i:0" id="pvHead"></div>
+  <div class="pvchips rise" style="--i:1" id="pvChips"></div>
+  <div id="pvList"></div>
+</section>
 <section class="view" id="v-stats" data-view="stats">
   <div class="seg wide" id="range" role="group" aria-label="Période">
     <button data-v="12" aria-pressed="false">3 mois</button><button data-v="26" aria-pressed="true">6 mois</button><button data-v="52" aria-pressed="false">1 an</button><button data-v="0" aria-pressed="false">Tout</button>
@@ -488,6 +505,7 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
 
 <nav class="tabbar" aria-label="Navigation">
   <a href="#home" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
+  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2M8 12l2.5 2.5L16 9M8 17.5h8"/></svg>Programme</a>
   <a href="#weeks" data-v="weeks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/></svg>Semaines</a>
   <a href="#food" data-v="food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.6-3.5 6.5V14H17"/></svg>Nutrition</a>
   <a href="#stats" data-v="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/></svg>Progrès</a>
@@ -935,13 +953,36 @@ function renderWkSess(){const el=$('wkSess');if(!plan||isDemo){el.hidden=true;re
   for(let i=0;i<7;i++){const k=dkey(addDays(m,i));days.push([k,dayPlan(k)])}
   const all=days.flatMap(d=>d[1]);if(!all.length){el.hidden=true;return}el.hidden=false;
   const ok=all.filter(x=>x.a).length,wk=all[0].wk;
-  el.innerHTML=`<div class="tph"><span>SÉANCES DE LA SEMAINE</span><em>${wk!=null?'S'+wk+' · ':''}${ok}/${all.length} faites</em></div>`+days.map(([k,l])=>{const d=parseKey(k),cls=k===tk?' td':k<tk?' past':'';
+  el.innerHTML=`<div class="tph"><span>SÉANCES DE LA SEMAINE</span><em>${wk!=null?'S'+wk+' · ':''}${ok}/${all.length} faites</em></div>`+dayRows(days,tk)}
+function dayRows(days,tk){const rc=new Map(raceList().map(r=>[r.d,r]));return days.map(([k,l])=>{const d=parseKey(k),cls=k===tk?' td':k<tk?' past':'';
     const dl=`<span class="wd${cls}">${d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}<b>${d.getDate()}</b></span>`;
     if(!l.length)return `<div class="wsd${cls}">${dl}<div class="wsr"><span class="rest">Repos</span></div></div>`;
     return `<div class="wsd${cls}">${dl}<div class="wsr">${l.map(x=>{const st=x.a?'ok':k<tk?'miss':k===tk?'now':'';
-      return `<details class="ws ${st}" style="--c:var(${SP[x.sp].v})"><summary><i></i><span class="wt">${esc(x.t.replace(/\s*\(.*$/,'').slice(0,46))}</span><span class="wm mono">${x.a?fmtH(x.a.sec).replace(' h ','h'):pmin(x.min||0)}</span><span class="wst">${st==='ok'?'✓':st==='miss'?'✗':''}</span></summary><div class="wx"><p>${esc(x.t)}</p>${tgt(x).length?`<span class="tg">${tgt(x).map(v=>`<em>${esc(v)}</em>`).join('')}</span>`:''}${x.a?`<button type="button" data-open="${esc(x.a.id)}">Voir la séance</button>`:''}</div></details>`}).join('')}</div></div>`}).join('')}
+      return `<details class="ws ${st}" style="--c:var(${SP[x.sp].v})"><summary><i></i><span class="wt">${esc(x.t.replace(/\s*\(.*$/,'').slice(0,46))}</span><span class="wm mono">${x.a?fmtH(x.a.sec).replace(' h ','h'):pmin(x.min||0)}</span><span class="wst">${st==='ok'?'✓':st==='miss'?'✗':''}</span></summary><div class="wx"><p>${esc(x.t)}</p>${tgt(x).length?`<span class="tg">${tgt(x).map(v=>`<em>${esc(v)}</em>`).join('')}</span>`:''}${x.a?`<button type="button" data-open="${esc(x.a.id)}">Voir la séance</button>`:''}</div></details>`}).join('')}${rc.has(k)?`<span class="wrace">🏁 ${esc(rc.get(k).name)}${rc.get(k).goal?' · '+esc(rc.get(k).goal):''}</span>`:''}</div></div>`}).join('')}
+// ---------- Onglet Programme : tout le plan, semaine par semaine ----------
+function renderPlanView(){const H=$('pvHead'),C=$('pvChips'),L=$('pvList');
+  if(!plan){H.innerHTML=`<h2>Aucun programme</h2><p class="note">Importe ton fichier de programme dans Réglages › Programme d'entraînement.</p><a class="btn" href="#set">Aller aux Réglages</a>`;C.innerHTML='';L.innerHTML='';return}
+  const t0=new Date();t0.setHours(0,0,0,0);const tk=dkey(t0),cur=dkey(monday(t0)),wmap=new Map(weeks.map(w=>[w.key,w]));
+  const wks=new Map();for(const x of plan.s){const k=dkey(monday(parseKey(x.d)));(wks.get(k)||wks.set(k,[]).get(k)).push(x)}
+  const keys=[...wks.keys()].sort();let all=0,ok=0,pt=0;
+  const html=keys.map(k=>{const m=parseKey(k),days=[];for(let i=0;i<7;i++){const d=dkey(addDays(m,i));days.push([d,dayPlan(d)])}
+    const l=days.flatMap(d=>d[1]),wk=l[0]?.wk,by={};let tot=0,str=0;for(const x of l){by[x.sp]=(by[x.sp]||0)+(x.min||0);x.sp==='str'?str+=x.min||0:tot+=x.min||0}
+    const n=l.filter(x=>x.a).length;if(k<=cur){all+=l.filter(x=>x.d<=tk).length;ok+=l.filter(x=>x.a&&x.d<=tk).length}pt+=tot;
+    const w=wmap.get(k),done=w?(w.sec-(w.by.str?w.by.str.sec:0))/60:0,past=k<=cur;
+    const sd=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),lab=sd(m)+' – '+sd(addDays(m,6));
+    return `<details class="panel pvw${k===cur?' cur':''}${k<cur?' old':''}" id="pv-${k}"${k===cur?' open':''}><summary><div class="pvt"><b>S${wk??''}</b><span>${esc(lab)}</span>${k===cur?'<em>cette semaine</em>':''}</div>
+      <div class="pvs"><span class="mono">${past?pmin(Math.round(done))+' / ':''}${pmin(tot)}</span><small>${str?'+ '+pmin(str)+' muscu':''}</small><span class="pvn">${n}/${l.length} ✓</span></div>
+      <div class="wbar">${SPORTS.filter(s=>by[s.k]).map(s=>`<i style="width:${(by[s.k]/(tot+str)*100).toFixed(1)}%;background:var(${s.v})"></i>`).join('')}</div></summary>${dayRows(days,tk)}</details>`}).join('');
+  const rl=raceList();
+  H.innerHTML=`<div class="pvh1"><div><h2>${esc(plan.name||'Programme')}</h2><p class="note">${keys.length} semaines · ${plan.s.length} séances · ${pmin(pt)} prévues hors muscu</p></div>${rl[0]?`<div class="pvj"><b class="mono">J-${rl[0].j}</b><span>${esc(String(rl[0].name).replace(/^(Marathon|Corrida) de /,''))}</span></div>`:''}</div>
+    <div class="pvp"><div><b class="mono">${ok}/${all}</b><span>séances faites à ce jour</span></div><div><b class="mono">${all?Math.round(ok/all*100):0} %</b><span>de régularité</span></div></div>`;
+  C.innerHTML=keys.map(k=>{const wk=wks.get(k)[0].wk;return `<button type="button" data-k="${k}" class="${k===cur?'on':k<cur?'old':''}">S${wk??''}</button>`}).join('');
+  L.innerHTML=html;
+  requestAnimationFrame(()=>{const c=C.querySelector('.on');if(c)C.scrollLeft=c.offsetLeft-C.clientWidth/2+c.clientWidth/2})}
+$('pvChips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const d=$('pv-'+b.dataset.k);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}});
+$('pvList').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openAct(b.dataset.open)});
 $('wkSess').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openAct(b.dataset.open)});
-function renderToday(){renderWkSess();const el=$('todayPlan');if(!plan||isDemo){el.hidden=true;return}
+function renderToday(){renderWkSess();if(view==='plan')renderPlanView();const el=$('todayPlan');if(!plan||isDemo){el.hidden=true;return}
   const k=dkey(new Date()),l=dayPlan(k);let next=null;
   if(!l.length){for(let i=1;i<10&&!next;i++){const kk=dkey(addDays(new Date(),i)),ll=dayPlan(kk);if(ll.length)next=[kk,ll]}}
   if(!l.length&&!next){el.hidden=true;return}el.hidden=false;
@@ -1087,15 +1128,15 @@ function setUI(){const p=prof(),c=syncCfg(),G={'-400':'Perte de poids','0':'Main
   $('rcList').innerHTML=rl.map(r=>`<div class="rcl"><div>${esc(r.name)}<br><span>${esc(parseKey(r.d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))}${r.goal?' · objectif '+esc(r.goal):''}</span></div><b>${r.j?'J-'+r.j:'Jour J'}</b></div>`).join('')}
 // ---------- Navigation (onglets) ----------
 function greet(){const p=prof(),h=new Date().getHours(),n=p&&p.name?' '+p.name:'';return (h>=18||h<5?'Bonsoir':'Salut')+n}
-const VIEWS={home:'Ma semaine',weeks:'Semaines',acts:'Séances',food:'Nutrition',stats:'Progrès',set:'Réglages'};
+const VIEWS={home:'Ma semaine',plan:'Programme',weeks:'Semaines',acts:'Séances',food:'Nutrition',stats:'Progrès',set:'Réglages'};
 let view='';
 function show(v){
   if(!VIEWS[v])v='home';
   const changed=v!==view;view=v;
   for(const el of document.querySelectorAll('.view'))el.classList.toggle('on',el.dataset.view===v);
   const tv=v==='acts'?'weeks':v;for(const a of document.querySelectorAll('.tabbar a'))a.dataset.v===tv?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
-  if(v==='food')renderFood();if(v==='set')setUI();if(v==='home'&&changed&&weeks.length)renderBrief();
-  $('raceBox').classList.toggle('hh',v==='home');
+  if(v==='food')renderFood();if(v==='set')setUI();if(v==='plan')renderPlanView();if(v==='home'&&changed&&weeks.length)renderBrief();
+  $('raceBox').classList.toggle('hh',v==='home'||v==='plan');
   $('vtitle').textContent=v==='home'?greet():VIEWS[v];
   const now=new Date();$('eyebrow').textContent=v==='home'?now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):(isDemo?'Données de démo':acts.length+' séances');
   if(v==='stats'&&statsDirty)renderStats();
