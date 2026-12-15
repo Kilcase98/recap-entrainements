@@ -100,13 +100,32 @@ label.btn input{position:absolute;opacity:0;width:1px;height:1px}
 .fh{font:600 11px Inter;letter-spacing:.08em;color:#B9B5FF}.fh span{display:block;font-weight:400;letter-spacing:0;color:var(--soft);font-size:11px;margin-top:2px}
 .fcard .note{margin:0 0 10px;font-size:13px}
 .f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.f3 div{display:flex;flex-direction:column}.f3 b{font-size:20px}.f3 span{font-size:11px;color:var(--soft)}
-.fring{position:relative;flex:none;width:104px;height:104px}.fring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.fring b{font-size:26px;line-height:1}.fring span{font-size:9px;color:var(--soft)}.fbody{flex:1;min-width:0}.fst{font:600 18px "Space Grotesk";line-height:1.2;margin:4px 0 2px}
+.hring{position:relative;flex:none;width:104px;height:104px}.hring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.hring b{font-size:26px;line-height:1}.hring span{font-size:9px;color:var(--soft)}.fbody{flex:1;min-width:0}.fst{font:600 18px "Space Grotesk";line-height:1.2;margin:4px 0 2px}
 .whead{display:flex;align-items:center;gap:6px;margin-bottom:6px}.whead .lbl{flex:1;font:600 12px Inter;letter-spacing:.08em;color:var(--soft)}.whead .lbl b{color:var(--soft);font-weight:600}.whead button{min-height:32px;min-width:32px;padding:0;border-radius:10px;font-size:16px}
 .pills{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}.pl{display:flex;flex-direction:column;align-items:center;gap:4px}.pl span{font-size:10px;color:var(--soft)}
 .pl i{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font:600 10px Inter;font-style:normal;color:#0B0C12}.pl i.td{background:transparent;border:1.5px solid #8B7CFF}.pl i.fu{background:rgba(255,255,255,.03)}
 .race{align-self:flex-start;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .race b{font-size:20px;color:#FFB86B}.race span{font-size:10px;color:var(--soft)}
 .race.hh{display:none}
+.sethero{display:grid;gap:16px}.sh1{display:flex;align-items:center;gap:14px}.sh1>div{display:grid;gap:2px;min-width:0}
+.av{width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-content:center;font:700 22px "Space Grotesk";color:#fff;background:linear-gradient(135deg,#FF8A4C,#B07CFF 60%,#4C9BFF)}
+.sh1 b{font:700 20px "Space Grotesk"}.sh1>div>span{font-size:13px;color:var(--soft)}
+.schips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sc{padding:10px 11px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);display:grid;gap:3px;min-width:0}
+.sc b{font:600 13.5px "JetBrains Mono",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}.sc span{font-size:11px;color:var(--soft)}
+.sc b i{width:7px;height:7px;border-radius:50%;flex:none;background:var(--faint)}.sc b i.ok{background:#2FE6C9;box-shadow:0 0 8px #2FE6C9}.sc b i.ko{background:#FF4D6A}
+.sgh{font:600 11px Inter;letter-spacing:.09em;color:var(--soft);margin:20px 8px 8px}
+.sgrp{background:var(--glass);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.srow+.srow{border-top:1px solid var(--line)}
+.srow>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:60px;font-weight:400}.srow>summary::-webkit-details-marker{display:none}
+.si{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-content:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.si svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.st{flex:1;min-width:0;display:grid;gap:1px}.st b{font-size:15px;font-weight:600;color:var(--ink)}.st em{font-style:normal;font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st em:empty{display:none}
+.chev{width:8px;height:8px;flex:none;margin-right:4px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(-45deg);transition:transform .2s}.srow[open] .chev{transform:rotate(45deg)}
+.sbody{padding:2px 14px 16px}.sbody>.note:first-child{margin-top:0}
+.rcl{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.rcl:last-child{border:0}.rcl span{color:var(--soft);font-size:12.5px}.rcl b{font:600 14px "JetBrains Mono",monospace;color:#FFB86B;white-space:nowrap}
+button.danger{color:#FF6B8A;border-color:rgba(255,77,106,.35);background:rgba(255,77,106,.08)}
+.sfoot{text-align:center;font-size:12px;color:var(--faint);margin:18px 20px 8px}
+
 .races{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 14px;padding:2px}.races::-webkit-scrollbar{display:none}
 .rc{flex:0 0 auto;min-width:150px;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid var(--line)}
 .rc.r0{background:linear-gradient(135deg,rgba(255,138,76,.16),rgba(255,184,107,.05));border-color:rgba(255,138,76,.35)}
@@ -120,7 +139,7 @@ label.btn input{position:absolute;opacity:0;width:1px;height:1px}
 .minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .mini{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:14px;border-radius:20px;background:var(--glass);border:1px solid var(--line);color:var(--ink);text-decoration:none;text-align:left;font:inherit;min-height:0;height:auto}
 .mini b{font:600 15px "Space Grotesk";overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.mini .mono{font-size:12px}
-.mh{font:600 11px Inter;letter-spacing:.06em;color:var(--soft)}.ms{font-size:11.5px;color:var(--soft)}
+.mhd{font:600 11px Inter;letter-spacing:.06em;color:var(--soft)}.ms{font-size:11.5px;color:var(--soft)}
 .mbar{display:block;width:100%;height:6px;border-radius:4px;background:rgba(255,255,255,.08)}.mbar i{display:block;height:100%;border-radius:4px;background:#7DE3B0}
 .split{display:flex;gap:3px;height:8px;margin-top:20px}
 .split i{display:block;height:100%;border-radius:4px;box-shadow:0 0 14px -2px currentColor}
@@ -227,7 +246,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .shgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .shgrid>div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.shgrid .num{font-size:20px;font-weight:700}.shgrid span{display:block;font-size:12.5px;color:var(--soft)}
 button.pri{background:linear-gradient(120deg,#8B7CFF,#5f8bff 55%,#2FE6C9);color:#07080D;font-weight:700;border:0}button.wide{width:100%}
-#v-set .panel h2{margin-bottom:8px}#v-set details{margin-top:12px}
+#v-set .panel h2{margin-bottom:8px}#v-set details{margin-top:12px}#v-set .srow{margin-top:0}
 .wpan .wk{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.wpan .wk b{font-weight:600}.wpan .wk span{color:var(--soft);font-size:13px}
 .wpan .tot{font:700 30px/1.15 "Space Grotesk",system-ui,sans-serif;margin:4px 0 2px;font-variant-numeric:tabular-nums}.wpan .tot small{font:500 15px Inter,system-ui,sans-serif;color:var(--soft);margin-left:8px}
 .wpan .dl{font:600 13px "JetBrains Mono",monospace}.wpan .dl.up{color:var(--up)}.wpan .dl.down{color:var(--down)}
@@ -375,15 +394,31 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
 
 <!-- ===== Réglages ===== -->
 <section class="view" id="v-set" data-view="set">
-  <section class="panel">
-    <h2>Programme d'entraînement</h2>
-    <p class="note" id="plState">Aucun programme importé.</p>
-    <div class="row"><label class="btn" for="plFile">Importer un programme (.json)<input id="plFile" type="file" accept=".json,application/json"></label><button type="button" id="plDel" hidden>Retirer</button></div>
-  </section>
-  <section class="panel">
-    <h2>Mon profil (nutrition)</h2>
-    <p class="note">Sert à estimer tes besoins. Reste uniquement sur ce téléphone.</p>
-    <form id="profForm" class="sform pgrid">
+  <div class="panel sethero rise" style="--i:0">
+    <div class="sh1"><span class="av" id="stAv"></span><div><b id="stName">Mon profil</b><span id="stSub"></span></div></div>
+    <div class="schips"><div class="sc" id="scSync"><b>–</b><span>Synchro Garmin</span></div><div class="sc" id="scPlan"><b>–</b><span>Programme</span></div><div class="sc" id="scData"><b>–</b><span>Séances</span></div></div>
+  </div>
+  <p class="sgh">ENTRAÎNEMENT</p>
+  <div class="sgrp rise" style="--i:1">
+    <details class="srow"><summary><i class="si" style="--c:#FF8A4C"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2.5 2.5L16 12"/></svg></i><span class="st"><b>Programme d'entraînement</b><em id="plSum"></em></span><i class="chev"></i></summary><div class="sbody"><p class="note" id="plState">Aucun programme importé.</p><div class="row"><label class="btn" for="plFile">Importer un programme (.json)<input id="plFile" type="file" accept=".json,application/json"></label><button type="button" id="plDel" hidden>Retirer</button></div></div></details>
+    <details class="srow"><summary><i class="si" style="--c:#FFB86B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></i><span class="st"><b>Courses objectifs</b><em id="rcSum"></em></span><i class="chev"></i></summary><div class="sbody"><div id="rcList"></div><p class="note">Les courses viennent de ton programme. Sans programme, indique une date dans Profil.</p></div></details>
+  </div>
+  <div id="syncBox" hidden>
+  <p class="sgh">SYNCHRONISATION</p>
+  <div class="sgrp rise" style="--i:2">
+    <details class="srow"><summary><i class="si" style="--c:#4C9BFF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 13a8 8 0 0 0 14.5 4.5L20 16M4 4v4h4M20 20v-4h-4"/></svg></i><span class="st"><b>Garmin Connect</b><em id="syncSum"></em></span><i class="chev"></i></summary><div class="sbody"><p class="note">Ton serveur récupère tes séances Garmin toutes les 30 min. L'app se met à jour à chaque ouverture.</p><form id="syncForm" class="sform">
+      <label>Adresse du serveur<input id="syncUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://recap-sync.xxx.workers.dev" required></label>
+      <label>Code secret<input id="syncTok" type="password" autocomplete="off" minlength="16" required></label>
+      <div class="row"><button class="pri" type="submit">Enregistrer et synchroniser</button><button type="button" id="syncNow">Synchroniser maintenant</button><button type="button" id="syncOff">Désactiver</button></div>
+    </form><p class="note" id="syncState"></p></div></details>
+    <details class="srow probe"><summary><i class="si" style="--c:#2ED3C6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></i><span class="st"><b>Diagnostic des données Garmin</b><em id="probeSum"></em></span><i class="chev"></i></summary><div class="sbody"><p class="note">Vérifie quelles données (sommeil, VFC, Body Battery, poids, VO2max, détail des séances) ta clé Garmin permet de lire. Le résultat ne contient que des noms de champs, aucune valeur personnelle.</p>
+      <div class="row"><button type="button" id="probeGo">Lancer le diagnostic</button><button type="button" id="probeCopy" hidden>Copier le résultat</button></div>
+      <pre id="probeOut" style="white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:300px;overflow:auto"></pre></div></details>
+  </div>
+  </div>
+  <p class="sgh">PROFIL</p>
+  <div class="sgrp rise" style="--i:3">
+    <details class="srow"><summary><i class="si" style="--c:#B07CFF"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></i><span class="st"><b>Profil et nutrition</b><em id="pfSum"></em></span><i class="chev"></i></summary><div class="sbody"><p class="note">Sert à estimer tes besoins. Reste sur ce téléphone et ton serveur.</p><form id="profForm" class="sform pgrid">
       <label>Poids (kg)<input id="pfKg" type="number" inputmode="decimal" min="30" max="250" step="0.1" required></label>
       <label>Taille (cm)<input id="pfCm" type="number" inputmode="numeric" min="120" max="230" required></label>
       <label>Âge<input id="pfAge" type="number" inputmode="numeric" min="14" max="99" required></label>
@@ -391,42 +426,22 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
       <label>Journée hors sport<select id="pfAct"><option value="1.3">Plutôt assis (bureau)</option><option value="1.5">Debout / en mouvement</option><option value="1.7">Métier physique</option></select></label>
       <label>Objectif<select id="pfGoal"><option value="-400">Perte de poids (≈ −0,35 kg/sem.)</option><option value="0">Maintien</option><option value="250">Prise de masse</option></select></label>
       <label>Prénom (affiché à l'accueil)<input id="pfName" type="text" maxlength="30" autocomplete="given-name"></label>
-      <label>Date de ta course objectif<input id="pfRace" type="date"></label>
+      <label>Date de course (si pas de programme)<input id="pfRace" type="date"></label>
       <label>Calories de sport comptées<select id="pfSpt"><option value="1">100 %</option><option value="0.75">75 % (prudent)</option><option value="0.5">50 %</option></select></label>
       <div class="row"><button class="pri" type="submit">Enregistrer</button><span class="note" id="pfState"></span></div>
-    </form>
-  </section>
-  <section class="panel" id="syncBox" hidden>
-    <h2>Synchro automatique Garmin</h2>
-    <p class="note">Ton serveur récupère tes séances Garmin toutes les 30 min. L'app se met à jour à chaque ouverture.</p>
-    <form id="syncForm" class="sform">
-      <label>Adresse du serveur<input id="syncUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://recap-sync.xxx.workers.dev" required></label>
-      <label>Code secret<input id="syncTok" type="password" autocomplete="off" minlength="16" required></label>
-      <div class="row"><button class="pri" type="submit">Enregistrer et synchroniser</button><button type="button" id="syncNow">Synchroniser maintenant</button><button type="button" id="syncOff">Désactiver</button></div>
-    </form>
-    <p class="note" id="syncState"></p>
-    <details class="probe"><summary>Diagnostic des données Garmin disponibles</summary>
-      <p class="note">Vérifie quelles données (sommeil, VFC, Body Battery, poids, VO2max, détail des séances) ta clé Garmin permet de lire. Le résultat ne contient que des noms de champs, aucune valeur personnelle.</p>
-      <div class="row"><button type="button" id="probeGo">Lancer le diagnostic</button><button type="button" id="probeCopy" hidden>Copier le résultat</button></div>
-      <pre id="probeOut" style="white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:300px;overflow:auto"></pre>
-    </details>
-  </section>
-  <section class="panel">
-    <h2>Mes données</h2>
-    <p class="sub" id="summary">Heures et kilomètres par sport, semaine après semaine.</p>
-    <div class="row" style="margin-top:12px">
-      <label class="btn" for="file">Importer un CSV<input id="file" type="file" accept=".csv,text/csv" multiple></label>
-      <button id="clear">Effacer mes données importées</button>
-    </div>
-    <details id="help">
+    </form></div></details>
+  </div>
+  <p class="sgh">DONNÉES</p>
+  <div class="sgrp rise" style="--i:4">
+    <details class="srow"><summary><i class="si" style="--c:#8B7CFF"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></i><span class="st"><b>Importer / effacer</b><em id="summary"></em></span><i class="chev"></i></summary><div class="sbody"><div class="row"><label class="btn" for="file">Importer un CSV<input id="file" type="file" accept=".csv,text/csv" multiple></label><button id="clear" class="danger">Effacer mes données importées</button></div><details id="help">
       <summary>Comment exporter mes séances (Strava / Garmin) ?</summary>
       <p><b>Garmin Connect</b> : connect.garmin.com → Activités → Toutes les activités → Exporter CSV (fais défiler jusqu'en bas avant pour charger tout l'historique).</p>
       <p><b>Strava</b> : strava.com → Paramètres → Mon compte → « Télécharger ou supprimer votre compte » → Demander une archive. Dans le zip reçu par mail, importe <span class="mono">activities.csv</span>.</p>
       <p class="note">Tu peux importer les deux : les séances en double (même sport, départ à moins de 15 min d'écart) sont fusionnées.</p>
       <div class="drop" id="drop">Glisse un ou plusieurs fichiers CSV ici.</div>
-    </details>
-    <div class="msg" id="msg" role="status"></div>
-  </section>
+    </details><div class="msg" id="msg" role="status"></div></div></details>
+  </div>
+  <p class="sfoot">Tes données restent sur ce téléphone et sur ton serveur Cloudflare. Rien n'est publié.</p>
 </section>
 </main>
 
@@ -760,14 +775,14 @@ function renderBrief(){
   if(!f||f.days<28){el.innerHTML=`<div class="fh">FORME DU JOUR</div><p class="note">${isDemo?'Disponible avec tes vraies séances.':'Il faut au moins 4 semaines d\'historique.'}</p>`}
   else{const t=Math.round(f.tsb),st=t>5?['Frais','idéal pour une séance clé ou une compétition','#2ED3C6']:t>=-10?['Zone productive','tu peux faire ta séance prévue','#7DE3B0']:t>=-25?['Fatigue élevée','privilégie l\'endurance facile','#FFB86B']:['Surcharge','récupère avant la prochaine séance dure','#FF6B8A'];
     const sc=Math.max(3,Math.min(99,Math.round(100/(1+Math.exp(-(t+12)/9))))),C=2*Math.PI*44;
-    el.innerHTML=`<div class="fring"><svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="44" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/><circle cx="52" cy="52" r="44" fill="none" stroke="${st[2]}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(sc/100*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 52 52)"/></svg><div><b class="mono">${sc}</b><span>/ 100</span></div></div><div class="fbody"><div class="fh">FORME DU JOUR <span>estimée à partir de tes séances</span></div><div class="fst">${st[0]}</div><p class="note">${st[1]}</p>
+    el.innerHTML=`<div class="hring"><svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="44" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/><circle cx="52" cy="52" r="44" fill="none" stroke="${st[2]}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(sc/100*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 52 52)"/></svg><div><b class="mono">${sc}</b><span>/ 100</span></div></div><div class="fbody"><div class="fh">FORME DU JOUR <span>estimée à partir de tes séances</span></div><div class="fst">${st[0]}</div><p class="note">${st[1]}</p>
     <div class="f3"><div><b class="mono" style="color:#4C9BFF">${Math.round(f.ctl)}</b><span>Forme ${f.trend>=0.5?'↑':f.trend<=-0.5?'↓':'→'}</span></div><div><b class="mono" style="color:#FF6B8A">${Math.round(f.atl)}</b><span>Fatigue</span></div><div><b class="mono" style="color:${st[2]}">${t>0?'+':''}${t}</b><span>Fraîcheur</span></div></div></div>`}
   renderRaces();
   const last=acts.length&&!isDemo?acts.reduce((m,a)=>a.start>m.start?a:m):null;
   $('lastAct').hidden=!last;if(last){const sp=SP[last.sport],x=last.x||{};$('lastAct').dataset.id=last.id;
-    $('lastAct').innerHTML=`<span class="mh">DERNIÈRE SÉANCE</span><b>${esc(last.name)}</b><span class="mono" style="color:var(${sp.v})">${esc([last.km?fmtKm(last.km):'',fmtH(last.sec),paceTxt(last.sport,last.sec,last.km)].filter(v=>v&&v!=='–').join(' · '))}</span><span class="ms">${esc([x.hr?'FC '+x.hr:'',x.te?'TE '+String(x.te).replace('.',','):'',new Date(last.start).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})].filter(Boolean).join(' · '))}</span>`}
+    $('lastAct').innerHTML=`<span class="mhd">DERNIÈRE SÉANCE</span><b>${esc(last.name)}</b><span class="mono" style="color:var(${sp.v})">${esc([last.km?fmtKm(last.km):'',fmtH(last.sec),paceTxt(last.sport,last.sec,last.km)].filter(v=>v&&v!=='–').join(' · '))}</span><span class="ms">${esc([x.hr?'FC '+x.hr:'',x.te?'TE '+String(x.te).replace('.',','):'',new Date(last.start).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})].filter(Boolean).join(' · '))}</span>`}
   const N=needs(dkey(new Date())),T=tot(fdb.d[dkey(new Date())]||[]);
-  $('nutMini').innerHTML=N?`<span class="mh">NUTRITION</span><b class="mono">${kc(T.k)} <span style="color:var(--soft)">/ ${kc(N.target)}</span></b><i class="mbar"><i style="width:${Math.min(100,T.k/N.target*100).toFixed(0)}%"></i></i><span class="ms">Reste ${kc(Math.max(0,N.target-T.k))} kcal · P ${Math.round(T.p)}/${Math.round(N.P)} g</span>`:`<span class="mh">NUTRITION</span><b>Configure ton profil</b><span class="ms">pour tes besoins du jour</span>`}
+  $('nutMini').innerHTML=N?`<span class="mhd">NUTRITION</span><b class="mono">${kc(T.k)} <span style="color:var(--soft)">/ ${kc(N.target)}</span></b><i class="mbar"><i style="width:${Math.min(100,T.k/N.target*100).toFixed(0)}%"></i></i><span class="ms">Reste ${kc(Math.max(0,N.target-T.k))} kcal · P ${Math.round(T.p)}/${Math.round(N.P)} g</span>`:`<span class="mhd">NUTRITION</span><b>Configure ton profil</b><span class="ms">pour tes besoins du jour</span>`}
 $('lastAct').addEventListener('click',()=>{const id=$('lastAct').dataset.id;if(id)openAct(id)});
 
 let rangeN=26,months=[];
@@ -877,7 +892,7 @@ let plan=(()=>{try{const v=JSON.parse(localStorage.getItem(PLK)||'null');return 
 function planIndex(){planDay=new Map();if(!plan)return;for(const x of plan.s){if(!/^\d{4}-\d{2}-\d{2}$/.test(x.d)||!SP[x.sp])continue;(planDay.get(x.d)||planDay.set(x.d,[]).get(x.d)).push(x)}}
 planIndex();
 function planValid(v){return v&&typeof v==='object'&&Array.isArray(v.s)&&v.s.length&&v.s.length<2000&&v.s.every(x=>x&&typeof x.d==='string'&&typeof x.sp==='string'&&typeof x.t==='string')}
-function planSet(v,silent){plan=v;try{v?localStorage.setItem(PLK,JSON.stringify(v)):localStorage.removeItem(PLK)}catch(_){}planIndex();planUI();renderRaces();renderToday();if(!silent){userPushSoon();if(weeks.length){renderWeek();renderWeeks();statsDirty=true;renderStats()}}}
+function planSet(v,silent){plan=v;try{v?localStorage.setItem(PLK,JSON.stringify(v)):localStorage.removeItem(PLK)}catch(_){}planIndex();planUI();renderRaces();renderToday();if(view==='set')setUI();if(!silent){userPushSoon();if(weeks.length){renderWeek();renderWeeks();statsDirty=true;renderStats()}}}
 function planUI(){$('plDel').hidden=!plan;if(!plan){$('plState').textContent='Aucun programme importé.';return}
   const ds=plan.s.map(x=>x.d).sort();$('plState').textContent=`${plan.name||'Programme'} : ${plan.s.length} séances du ${short(parseKey(ds[0]))} au ${short(parseKey(ds[ds.length-1]))} ${ds[ds.length-1].slice(0,4)}.`}
 $('plFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -1035,6 +1050,18 @@ $('clear').addEventListener('click',async()=>{
   try{localStorage.removeItem(LS)}catch(e){}
   acts=demo();isDemo=true;render(true);msg('Données effacées.');
 });
+// ---------- Réglages : en-tête et résumés ----------
+function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'à l\'instant':m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j'}
+function setUI(){const p=prof(),c=syncCfg(),G={'-400':'Perte de poids','0':'Maintien','250':'Prise de masse'};
+  $('stAv').textContent=p&&p.name?p.name[0].toUpperCase():'🏃';$('stName').textContent=p&&p.name?p.name:'Mon profil';
+  const ps=p?[String(p.kg).replace('.',',')+' kg',p.cm+' cm',G[String(p.goal)]||''].filter(Boolean).join(' · '):'Profil à compléter';$('stSub').textContent=ps;$('pfSum').textContent=ps;
+  const sy=!c?['Off','']:c.last?[ago(c.last).replace('il y a ',''),'ok']:['Active','ok'];
+  $('scSync').querySelector('b').innerHTML=`<i class="${sy[1]}"></i>${esc(sy[0])}`;$('syncSum').textContent=c?(c.last?'Dernière lecture '+ago(c.last):'Active'):'Non configurée';
+  const wk=plan?(dayPlan(dkey(new Date()))[0]||{}).wk??(plan.s.find(x=>x.d>=dkey(new Date()))||{}).wk:null,nw=plan?Math.max(...plan.s.map(x=>+x.wk||0)):0;
+  $('scPlan').querySelector('b').textContent=plan?(wk!=null?'S'+wk+'/'+nw:'Importé'):'Aucun';$('plSum').textContent=plan?(plan.name||'Programme')+' · '+plan.s.length+' séances':'Aucun programme';
+  $('scData').querySelector('b').textContent=isDemo?'Démo':String(acts.length);
+  const rl=raceList();$('rcSum').textContent=rl.length?rl.map(r=>String(r.name).replace(/^(Marathon|Corrida) de /,'')).join(' · '):'Aucune';
+  $('rcList').innerHTML=rl.map(r=>`<div class="rcl"><div>${esc(r.name)}<br><span>${esc(parseKey(r.d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))}${r.goal?' · objectif '+esc(r.goal):''}</span></div><b>${r.j?'J-'+r.j:'Jour J'}</b></div>`).join('')}
 // ---------- Navigation (onglets) ----------
 function greet(){const p=prof(),h=new Date().getHours(),n=p&&p.name?' '+p.name:'';return (h>=18||h<5?'Bonsoir':'Salut')+n}
 const VIEWS={home:'Ma semaine',weeks:'Semaines',acts:'Séances',food:'Nutrition',stats:'Progrès',set:'Réglages'};
@@ -1044,7 +1071,7 @@ function show(v){
   const changed=v!==view;view=v;
   for(const el of document.querySelectorAll('.view'))el.classList.toggle('on',el.dataset.view===v);
   const tv=v==='acts'?'weeks':v;for(const a of document.querySelectorAll('.tabbar a'))a.dataset.v===tv?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
-  if(v==='food')renderFood();if(v==='home'&&changed&&weeks.length)renderBrief();
+  if(v==='food')renderFood();if(v==='set')setUI();if(v==='home'&&changed&&weeks.length)renderBrief();
   $('raceBox').classList.toggle('hh',v==='home');
   $('vtitle').textContent=v==='home'?greet():VIEWS[v];
   const now=new Date();$('eyebrow').textContent=v==='home'?now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):(isDemo?'Données de démo':acts.length+' séances');
@@ -1171,7 +1198,7 @@ function renderFood(){
   $('fNoProf').hidden=!!N;$('fSum').hidden=!N;
   if(N){const left=N.target-T.k,f=Math.min(1,T.k/N.target),r=44,c=2*Math.PI*r;
     $('fSum').innerHTML=`<div class="ftop"><div class="fring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="9"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${left<0?'var(--down)':'var(--acc2)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}"/></svg><div class="in"><div class="num">${kc(Math.abs(left))}</div><span>${left>=0?'kcal restantes':'kcal en trop'}</span></div></div>
-      <div class="fcal"><b>${kc(T.k)}</b> mangées sur <b>${kc(N.target)}</b> kcal<br>Base ${kc(N.base)} + séances ${kc(N.train)}${N.spt<1?` (${Math.round(N.spt*100)} %)`:''}${N.goal?` ${N.goal<0?'−':'+'} ${kc(Math.abs(N.goal))} (objectif)`:''}${N.day.length?'<br>'+N.day.map(a=>esc(SP[a.sport].n)+' '+esc(dur(a.sec))).join(' · '):'<br>Pas de séance ce jour'}</div></div>
+      <div class="fcal"><b>${kc(T.k)}</b> mangées sur <b>${kc(N.target)}</b> kcal<br>Base ${kc(N.base)} + séances ${kc(N.train)}${N.spt<1?` (${Math.round(N.spt*100)} %)`:''}${N.goal?` ${N.goal<0?'−':'+'} ${kc(Math.abs(N.goal))} (objectif)`:''}${N.day.length?'<br>'+N.day.map(a=>esc(SP[a.sport].n)+' '+esc(dur(a.sec))).join(' · '):'<br>Pas de séance ce jour'}</div></div>
       <div class="macs">${[['Glucides',T.c,N.C,'--bike'],['Protéines',T.p,N.P,'--run'],['Lipides',T.f,N.F,'--str']].map(([n,v,t,col])=>`<div class="mac"><span>${n}</span><span class="bw"><i style="width:${Math.min(100,v/t*100).toFixed(1)}%;background:var(${col})"></i></span><span>${r0(v)} / ${r0(t)} g</span></div>`).join('')}</div>
       <p class="tip" style="margin-top:10px">Glucides du jour : ${(N.C/N.kg).toFixed(1).replace('.',',')} g/kg · protéines ${(N.P/N.kg).toFixed(1).replace('.',',')} g/kg</p>`}
   $('fMeals').innerHTML=MEALS.map((n,m)=>{const items=list.map((e,i)=>[e,i]).filter(([e])=>e.m===m),t=tot(items.map(x=>x[0]));
@@ -1188,7 +1215,7 @@ fillProf();
 $('profForm').addEventListener('submit',e=>{e.preventDefault();
   const p={kg:+$('pfKg').value.replace(',','.'),cm:+$('pfCm').value,age:+$('pfAge').value,sex:$('pfSex').value,act:+$('pfAct').value,goal:+$('pfGoal').value,spt:+$('pfSpt').value,race:/^\d{4}-\d{2}-\d{2}$/.test($('pfRace').value)?$('pfRace').value:'',name:$('pfName').value.trim().slice(0,30),u:Date.now()};
   if(!(p.kg>=30&&p.kg<=250&&p.cm>=120&&p.cm<=230&&p.age>=14&&p.age<=99)){$('pfState').textContent='Vérifie les valeurs.';return}
-  try{localStorage.setItem(PK,JSON.stringify(p))}catch(_){}$('pfState').textContent='Enregistré.';userPushSoon();renderBrief();msg('Profil enregistré : objectifs nutrition mis à jour.')});
+  try{localStorage.setItem(PK,JSON.stringify(p))}catch(_){}$('pfState').textContent='Enregistré.';userPushSoon();renderBrief();setUI();msg('Profil enregistré : objectifs nutrition mis à jour.')});
 // --- feuille d'ajout ---
 let fMeal=0,cq=null,cur=null,offBusy=false;
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -1368,7 +1395,7 @@ async function cloudSync(force){
     st(`Dernière synchro serveur : ${when?when.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'jamais'}`+(s.backfillDone===false?' · historique en cours de récupération':'')+(s.lastError?` · ⚠ ${s.lastError}`:'')+` · ${n} nouvelle${n>1?'s':''} séance${n>1?'s':''}`);
     if(n)msg(`Synchro Garmin : ${n} nouvelle${n>1?'s':''} séance${n>1?'s':''}.`);
   }catch(e){st('Synchro impossible : '+(e.name==='AbortError'?'délai dépassé':e.message)+'. Tes données déjà importées restent disponibles.')}
-  finally{syncing=false}
+  finally{syncing=false;if(view==='set')setUI()}
 }
 if(!window.claude){
   $('syncBox').hidden=false;
