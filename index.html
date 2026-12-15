@@ -107,6 +107,11 @@ label.btn input{position:absolute;opacity:0;width:1px;height:1px}
 .race{align-self:flex-start;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .race b{font-size:20px;color:#FFB86B}.race span{font-size:10px;color:var(--soft)}
 .race.hh{display:none}
+.wsnav{display:flex;align-items:center;gap:10px;margin-bottom:6px}.wsnav>div{flex:1;min-width:0;display:grid;text-align:center}.wsnav b{font:600 11px Inter;letter-spacing:.08em;color:#FFB86B}.wsnav span{font-size:12px;color:var(--soft)}
+.wsnav button{flex:none;width:40px;min-height:40px;padding:0;border-radius:50%;font-size:22px;line-height:1}.wsnav button:disabled{opacity:.3}
+.wsnow{width:100%;margin-top:10px;min-height:40px;font-size:13px}
+.wfut{border-style:dashed}.wfut .tot small{margin-left:6px}
+
 .pvh1{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.pvh1 h2{font-size:19px}
 .pvj{flex:none;display:flex;flex-direction:column;align-items:center;padding:8px 12px;border-radius:14px;background:rgba(255,138,76,.12)}.pvj b{font-size:18px;color:#FF8A4C}.pvj span{font-size:10px;color:var(--soft)}
 .pvp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.pvp div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);display:grid}.pvp b{font-size:20px}.pvp span{font-size:11px;color:var(--soft)}
@@ -157,8 +162,8 @@ button.danger{color:#FF6B8A;border-color:rgba(255,77,106,.35);background:rgba(25
 .wtop{display:flex;flex-direction:column;gap:6px}.wtop .big{font-size:44px;line-height:1}
 .wmeta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;color:var(--soft)}.wmeta .tip{font-size:12px}
 .wbar{display:flex;gap:2px;height:10px;border-radius:6px;overflow:hidden;margin:14px 0 12px}.wbar i{display:block;height:100%}
-.wsp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px;margin-bottom:6px}
-.wsp div{display:flex;align-items:center;gap:8px;font-size:13px}.wsp i{width:9px;height:9px;border-radius:3px;background:var(--c);flex:none}.wsp span{flex:1}.wsp b{font-size:12.5px;font-weight:500}
+.hsp{display:grid;gap:8px;margin-bottom:6px}
+.hsp div{display:flex;align-items:center;gap:8px;font-size:13.5px;min-width:0}.hsp i{width:9px;height:9px;border-radius:3px;background:var(--c);flex:none}.hsp span{flex:1;min-width:0;color:var(--soft)}.hsp b{flex:none;font-size:13px;font-weight:600;white-space:nowrap}
 .minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .mini{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:14px;border-radius:20px;background:var(--glass);border:1px solid var(--line);color:var(--ink);text-decoration:none;text-align:left;font:inherit;min-height:0;height:auto}
 .mini b{font:600 15px "Space Grotesk";overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.mini .mono{font-size:12px}
@@ -241,6 +246,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .tabbar a{display:grid;justify-items:center;align-content:center;gap:3px;min-height:50px;border-radius:14px;font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap;color:var(--faint);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:color .2s}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar a[aria-current=page]{color:var(--ink)}.tabbar a[aria-current=page] svg{stroke:var(--acc2);filter:drop-shadow(0 0 8px rgba(47,230,201,.5))}
+@media(max-width:400px){.tabbar{padding-left:2px;padding-right:2px}.tabbar a{font-size:10px;letter-spacing:-.02em}}@media(max-width:360px){.tabbar a{font-size:9px;letter-spacing:-.03em}.tabbar svg{width:22px;height:22px}}
 .tabbar a:focus-visible{outline:2px solid var(--acc2);outline-offset:-2px}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:20px}
 .day{display:grid;justify-items:center;gap:4px;font:600 11px "JetBrains Mono",monospace;color:var(--soft)}
@@ -346,7 +352,7 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
     <div class="whead"><button id="prev" aria-label="Semaine précédente">‹</button><div class="lbl" id="weekLbl"></div><button id="next" aria-label="Semaine suivante">›</button></div>
     <div class="wtop"><div class="big num" id="wkHours"></div><div class="wmeta"><span id="wkMeta"></span><span id="wkDelta" class="delta"></span><span class="tip" id="wkDeltaN"></span></div></div>
     <div class="wbar" id="wkBar" aria-hidden="true"></div>
-    <div class="wsp" id="wkSports"></div>
+    <div class="hsp" id="wkSports"></div>
     <div class="wpl" id="wkPlan" hidden></div>
     <div class="pills" id="wkDays" aria-label="Séances par jour"></div>
   </div>
@@ -948,12 +954,17 @@ function raceList(){const t=new Date();t.setHours(0,0,0,0);let l=[];
 function renderRaces(){const l=raceList(),row=$('raceRow'),b=$('raceBox');b.hidden=!l.length;row.hidden=!l.length;if(!l.length)return;
   const jj=j=>j?'J-'+j:'Jour J';$('raceJ').textContent=jj(l[0].j);b.querySelector('span').textContent=String(l[0].name).replace(/^(Marathon|Corrida) de /,'');
   row.innerHTML=l.map((r,i)=>`<div class="rc${i?'':' r0'}"><span class="rn">${esc(String(r.name).slice(0,40))}</span><b class="mono">${jj(r.j)}</b><span class="rd">${esc(parseKey(r.d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}))}${r.sub?' · '+esc(String(r.sub).slice(0,40)):''}</span>${r.goal?`<em>Objectif ${esc(String(r.goal).slice(0,24))}</em>`:''}</div>`).join('')}
-function renderWkSess(){const el=$('wkSess');if(!plan||isDemo){el.hidden=true;return}
-  const t0=new Date();t0.setHours(0,0,0,0);const tk=dkey(t0),m=monday(t0),days=[];
-  for(let i=0;i<7;i++){const k=dkey(addDays(m,i));days.push([k,dayPlan(k)])}
-  const all=days.flatMap(d=>d[1]);if(!all.length){el.hidden=true;return}el.hidden=false;
-  const ok=all.filter(x=>x.a).length,wk=all[0].wk;
-  el.innerHTML=`<div class="tph"><span>SÉANCES DE LA SEMAINE</span><em>${wk!=null?'S'+wk+' · ':''}${ok}/${all.length} faites</em></div>`+dayRows(days,tk)}
+let wsOff=0;
+function renderWkSess(){const el=$('wkSess');if(!plan||isDemo||!plan.s.length){el.hidden=true;return}
+  const t0=new Date();t0.setHours(0,0,0,0);const tk=dkey(t0),m0=monday(t0),ds=plan.s.map(x=>x.d).sort();
+  const lo=Math.round((monday(parseKey(ds[0]))-m0)/6048e5),hi=Math.round((monday(parseKey(ds[ds.length-1]))-m0)/6048e5);
+  if(hi<0){el.hidden=true;return}el.hidden=false;if(!el.dataset.u&&lo>0)wsOff=lo;wsOff=Math.max(lo,Math.min(hi,wsOff));
+  const m=addDays(m0,7*wsOff),days=[];for(let i=0;i<7;i++){const k=dkey(addDays(m,i));days.push([k,dayPlan(k)])}
+  const all=days.flatMap(d=>d[1]),ok=all.filter(x=>x.a).length,wk=all[0]?.wk,pw=planWeekMin(dkey(m));
+  const sd=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+  const ttl=wsOff===0?'CETTE SEMAINE':wsOff===1?'SEMAINE PROCHAINE':wsOff===-1?'SEMAINE DERNIÈRE':(sd(m)+' – '+sd(addDays(m,6))).toUpperCase();
+  el.innerHTML=`<div class="wsnav"><button type="button" data-ws="-1" aria-label="Semaine précédente"${wsOff<=lo?' disabled':''}>‹</button><div><b>${ttl}</b><span>${wk!=null?'S'+wk+' · ':''}${wsOff>0?(pw?pmin(pw.tot)+' prévues':''):ok+'/'+all.length+' faites'}${wsOff===0||wsOff===1||wsOff===-1?' · '+sd(m)+' – '+sd(addDays(m,6)):''}</span></div><button type="button" data-ws="1" aria-label="Semaine suivante"${wsOff>=hi?' disabled':''}>›</button></div>`
+    +(all.length?dayRows(days,tk):'<p class="note">Aucune séance prévue cette semaine.</p>')+(wsOff?'<button type="button" class="wsnow" data-ws="0">Revenir à cette semaine</button>':'')}
 function dayRows(days,tk){const rc=new Map(raceList().map(r=>[r.d,r]));return days.map(([k,l])=>{const d=parseKey(k),cls=k===tk?' td':k<tk?' past':'';
     const dl=`<span class="wd${cls}">${d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}<b>${d.getDate()}</b></span>`;
     if(!l.length)return `<div class="wsd${cls}">${dl}<div class="wsr"><span class="rest">Repos</span></div></div>`;
@@ -981,7 +992,8 @@ function renderPlanView(){const H=$('pvHead'),C=$('pvChips'),L=$('pvList');
   requestAnimationFrame(()=>{const c=C.querySelector('.on');if(c)C.scrollLeft=c.offsetLeft-C.clientWidth/2+c.clientWidth/2})}
 $('pvChips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const d=$('pv-'+b.dataset.k);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}});
 $('pvList').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openAct(b.dataset.open)});
-$('wkSess').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openAct(b.dataset.open)});
+$('wkSess').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){openAct(b.dataset.open);return}
+  const n=e.target.closest('[data-ws]');if(n){const v=+n.dataset.ws;wsOff=v?wsOff+v:0;$('wkSess').dataset.u=1;renderWkSess()}});
 function renderToday(){renderWkSess();if(view==='plan')renderPlanView();const el=$('todayPlan');if(!plan||isDemo){el.hidden=true;return}
   const k=dkey(new Date()),l=dayPlan(k);let next=null;
   if(!l.length){for(let i=1;i<10&&!next;i++){const kk=dkey(addDays(new Date(),i)),ll=dayPlan(kk);if(ll.length)next=[kk,ll]}}
@@ -1150,22 +1162,29 @@ function renderWeeks(){
   for(const b of $('wkMode').children)b.setAttribute('aria-pressed',b.dataset.m===wkMode);
   $('calTip').hidden=wkMode!=='cal';
   const list=[...weeks].reverse(),shown=list.slice(0,wkShown),today=dkey(new Date());
-  $('wkList').innerHTML=shown.map((w,i)=>{
+  // semaines à venir du programme (calendrier seulement), de la plus proche à la plus lointaine
+  let fut='';if(wkMode==='cal'&&plan&&!isDemo){const m0=monday(new Date());for(let i=1;i<=4;i++){const a=addDays(m0,7*i),pw=planWeekMin(dkey(a));if(!pw)continue;
+    const l=[];for(let j=0;j<7;j++)l.push(...(planDay.get(dkey(addDays(a,j)))||[]));
+    fut+=`<div class="panel wpan wfut"><div class="wk"><b>${esc(weekLabel(dkey(a)))}</b><span>${i===1?'semaine prochaine':'dans '+i+' semaines'}${l[0]&&l[0].wk!=null?' · S'+l[0].wk:''}</span></div><div class="tot">${esc(pmin(pw.tot))}<small>prévues${pw.by.str?' + '+pmin(pw.by.str)+' muscu':''}</small></div><div class="cal">${calGrid([],a,today)}</div></div>`}
+    if(fut)fut=`<p class="sgh">À VENIR</p>${fut}<p class="sgh">SEMAINES PASSÉES</p>`}
+  $('wkList').innerHTML=fut+shown.map((w,i)=>{
     const p=list[i+1],a=parseKey(w.key),used=SPORTS.filter(s=>w.by[s.k]);
     const head=`<div class="wk"><b>${esc(weekLabel(w.key))}</b><span>${w.n} séance${w.n>1?'s':''}</span></div><div class="tot">${w.sec?esc(fmtH(w.sec).replace(' h ','h')):'Repos'}${w.km?`<small>${esc(fmtKm(w.km))}</small>`:''}</div>`
       +(p?(()=>{const on=w.key===dkey(monday(new Date())),cut=Date.now()-7*864e5,ps=on?p.acts.reduce((t,x)=>x.start<=cut?t+x.sec:t,0):p.sec,d=w.sec-ps;
         return `<div class="dl ${d>=0?'up':'down'}">${d>=0?'+':'−'}${esc(fmtH(Math.abs(d)).replace(' h ','h'))} vs sem. préc.${on?' au même moment':''}</div>`})():'');
     if(wkMode==='list')return `<div class="panel wpan wcard" data-k="${w.key}">${head}${w.sec?`<div class="wbar">${used.map(s=>`<i style="width:${(w.by[s.k].sec/w.sec*100).toFixed(2)}%;background:var(${s.v})"></i>`).join('')}</div><div class="wsp">${used.map(s=>`<div><em><i style="background:var(${s.v});color:var(${s.v})"></i>${s.n}</em><span>${esc(fmtH(w.by[s.k].sec).replace(' h ','h'))}${w.by[s.k].km?' · '+esc(fmtKm(w.by[s.k].km)):''}</span></div>`).join('')}</div>`:''}</div>`;
     // calendrier : 3 créneaux × 7 jours
-    const cells=SLOTS.map(()=>Array.from({length:7},()=>[]));
-    for(const x of w.acts){const d=new Date(x.start),h=d.getHours(),si=SLOTS.findIndex(([,f,t])=>h>=f&&h<t);cells[si][(d.getDay()+6)%7].push(x)}
-    for(let j=0;j<7;j++)for(const x of dayPlan(dkey(addDays(a,j))))if(!x.a)cells[SLOTI[x.s]??2][j].push({plan:x});
-    let g='<div></div>'+Array.from({length:7},(_,j)=>{const d=addDays(a,j);return `<div class="h${dkey(d)===today?' today':''}">${'LMMJVSD'[j]}<small>${d.getDate()}</small></div>`}).join('');
-    SLOTS.forEach(([n],si)=>{g+=`<div class="sl">${n}</div>`+cells[si].map((c,j)=>`<div class="c${dkey(addDays(a,j))===today?' today':''}">${c.map(x=>x.plan?`<span class="pc" style="--c:var(${SP[x.plan.sp].v})" title="${esc('Prévu : '+x.plan.t)}">${esc(x.plan.min?pmin(x.plan.min):SP[x.plan.sp].n)}</span>`:`<button data-id="${esc(x.id)}" style="--c:var(${SP[x.sport].v})" aria-label="${esc(SP[x.sport].n+' '+fmtH(x.sec))}">${esc(dur(x.sec))}</button>`).join('')}</div>`).join('')});
-    return `<div class="panel wpan">${head}<div class="cal">${g}</div></div>`;
+    return `<div class="panel wpan">${head}<div class="cal">${calGrid(w.acts,a,today)}</div></div>`;
   }).join('')+(wkMode==='cal'?`<div class="legend">${SPORTS.filter(s=>acts.some(a=>a.sport===s.k)).map(s=>`<span><i style="background:var(${s.v})"></i>${s.n}</span>`).join('')}</div>`:'');
   const left=list.length-wkShown;$('wkMore').hidden=left<=0;$('wkMore').textContent=`Semaines plus anciennes (${left})`;
 }
+function calGrid(list,a,today){
+  const cells=SLOTS.map(()=>Array.from({length:7},()=>[]));
+  for(const x of list){const d=new Date(x.start),h=d.getHours(),si=SLOTS.findIndex(([,f,t])=>h>=f&&h<t);cells[si][(d.getDay()+6)%7].push(x)}
+  for(let j=0;j<7;j++)for(const x of dayPlan(dkey(addDays(a,j))))if(!x.a)cells[SLOTI[x.s]??2][j].push({plan:x});
+  let g='<div></div>'+Array.from({length:7},(_,j)=>{const d=addDays(a,j);return `<div class="h${dkey(d)===today?' today':''}">${'LMMJVSD'[j]}<small>${d.getDate()}</small></div>`}).join('');
+  SLOTS.forEach(([n],si)=>{g+=`<div class="sl">${n}</div>`+cells[si].map((c,j)=>`<div class="c${dkey(addDays(a,j))===today?' today':''}">${c.map(x=>x.plan?`<span class="pc" style="--c:var(${SP[x.plan.sp].v})" title="${esc('Prévu : '+x.plan.t)}">${esc(x.plan.min?pmin(x.plan.min):SP[x.plan.sp].n)}</span>`:`<button data-id="${esc(x.id)}" style="--c:var(${SP[x.sport].v})" aria-label="${esc(SP[x.sport].n+' '+fmtH(x.sec))}">${esc(dur(x.sec))}</button>`).join('')}</div>`).join('')});
+  return g}
 // ---------- Séances ----------
 const EMO={run:'🏃',bike:'🚴',swim:'🏊',str:'🏋️',oth:'⚡'};
 const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
