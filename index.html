@@ -107,6 +107,17 @@ label.btn input{position:absolute;opacity:0;width:1px;height:1px}
 .race{align-self:flex-start;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .race b{font-size:20px;color:#FFB86B}.race span{font-size:10px;color:var(--soft)}
 .race.hh{display:none}
+.wss{padding:16px}.wsd{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.wsd:first-of-type{border-top:0}
+.wd{flex:none;width:34px;display:flex;flex-direction:column;align-items:center;font:600 10px Inter;color:var(--soft);text-transform:capitalize}.wd b{font:600 16px "Space Grotesk";color:var(--ink)}
+.wd.td{color:#FFB86B}.wd.td b{color:#FFB86B}.wd.past b{color:var(--soft)}
+.wsr{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;justify-content:center}.wsr .rest{font-size:13px;color:var(--faint)}
+.ws>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:32px;font-weight:400;font-size:13.5px}.ws>summary::-webkit-details-marker{display:none}
+.ws>summary>i{flex:none;width:8px;height:8px;border-radius:3px;background:var(--c)}.ws .wt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws .wm{flex:none;font-size:12.5px;color:var(--soft)}.ws .wst{flex:none;width:16px;text-align:center;font-weight:700}
+.ws.ok .wt{color:var(--soft)}.ws.ok .wst{color:#2FE6C9}.ws.miss .wst{color:#FF6B8A}.ws.miss .wt{color:var(--faint)}.ws.now .wt{color:var(--ink);font-weight:600}
+.ws .wx{padding:2px 0 8px 16px;font-size:13px;color:var(--soft)}.ws .wx p{margin:0 0 6px}.ws .wx button{margin-top:8px;min-height:36px;font-size:13px}
+.wplh small{font:500 11px Inter;color:var(--faint);margin-left:4px}
+
 .sethero{display:grid;gap:16px}.sh1{display:flex;align-items:center;gap:14px}.sh1>div{display:grid;gap:2px;min-width:0}
 .av{width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-content:center;font:700 22px "Space Grotesk";color:#fff;background:linear-gradient(135deg,#FF8A4C,#B07CFF 60%,#4C9BFF)}
 .sh1 b{font:700 20px "Space Grotesk"}.sh1>div>span{font-size:13px;color:var(--soft)}
@@ -318,6 +329,7 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
     <div class="fcard" id="formCard"></div>
   </div>
   <div class="panel rise tplan" style="--i:1" id="todayPlan" hidden></div>
+  <div class="panel rise wss" style="--i:1" id="wkSess" hidden></div>
   <div class="panel rise" style="--i:1">
     <div class="whead"><button id="prev" aria-label="Semaine précédente">‹</button><div class="lbl" id="weekLbl"></div><button id="next" aria-label="Semaine suivante">›</button></div>
     <div class="wtop"><div class="big num" id="wkHours"></div><div class="wmeta"><span id="wkMeta"></span><span id="wkDelta" class="delta"></span><span class="tip" id="wkDeltaN"></span></div></div>
@@ -752,7 +764,7 @@ function renderWeek(){
   $('wkSports').innerHTML=used.length?used.map(s=>{const b=w.by[s.k];return `<div style="--c:var(${s.v})"><i></i><span>${s.n}</span><b class="mono">${esc(fmtH(b.sec))}${b.km?' · '+esc(fmtKm(b.km)):''}</b></div>`}).join(''):'<p class="note">Repos cette semaine.</p>';
   renderBrief();renderToday();
   const pw=planWeekMin(w.key);$('wkPlan').hidden=!pw;
-  if(pw){const done=w.sec/60,pc=pw.tot?Math.round(done/pw.tot*100):0;$('wkPlan').innerHTML=`<div class="wplh"><span>Programme</span><b class="mono">${pmin(Math.round(done))} / ${pmin(Math.round(pw.tot))}</b><em class="mono">${pc} %</em></div><div class="wplb"><i style="width:${Math.min(100,pc)}%"></i></div><div class="wpls">${SPORTS.filter(s=>pw.by[s.k]).map(s=>`<span style="--c:var(${s.v})"><i></i>${s.n} <b class="mono">${pmin(Math.round(w.by[s.k]?w.by[s.k].sec/60:0))} / ${pmin(Math.round(pw.by[s.k]))}</b></span>`).join('')}</div>`}
+  if(pw){const done=(w.sec-(w.by.str?w.by.str.sec:0))/60,pc=pw.tot?Math.round(done/pw.tot*100):0;$('wkPlan').innerHTML=`<div class="wplh"><span>Programme <small>hors muscu</small></span><b class="mono">${pmin(Math.round(done))} / ${pmin(Math.round(pw.tot))}</b><em class="mono">${pc} %</em></div><div class="wplb"><i style="width:${Math.min(100,pc)}%"></i></div><div class="wpls">${SPORTS.filter(s=>pw.by[s.k]).map(s=>`<span style="--c:var(${s.v})"><i></i>${s.n} <b class="mono">${pmin(Math.round(w.by[s.k]?w.by[s.k].sec/60:0))} / ${pmin(Math.round(pw.by[s.k]))}</b></span>`).join('')}</div>`}
   $('wkActs').innerHTML=w.acts.length?w.acts.map(a=>actRow(a,true)).join(''):'<p class="note">Aucune séance cette semaine.</p>';
   renderDays(w);
 }
@@ -908,7 +920,7 @@ function dayPlan(k){const l=planDay.get(k);if(!l)return [];const done=acts.filte
 const pmin=m=>m>=60?Math.floor(m/60)+'h'+pad(m%60):m+"'";
 function tgt(x){const t=[];if(x.pace)t.push(x.pace[0]+'-'+x.pace[1]+'/km');if(x.hr)t.push(x.hr[0]+'-'+x.hr[1]+' bpm');if(x.w)t.push(x.w[0]+'-'+x.w[1]+' W');if(x.m)t.push(x.m.toLocaleString('fr-FR')+' m');return t}
 function planWeekMin(wkKey){const r={tot:0,by:{}};if(!plan)return null;const m=parseKey(wkKey);let any=false;
-  for(let i=0;i<7;i++)for(const x of planDay.get(dkey(addDays(m,i)))||[]){any=true;const v=x.min||0;r.tot+=v;r.by[x.sp]=(r.by[x.sp]||0)+v}
+  for(let i=0;i<7;i++)for(const x of planDay.get(dkey(addDays(m,i)))||[]){any=true;const v=x.min||0;if(x.sp!=='str')r.tot+=v;r.by[x.sp]=(r.by[x.sp]||0)+v}
   return any?r:null}
 // courses objectifs : liste du programme (ordre du fichier), sinon date saisie dans le profil ; courses passées masquées
 function raceList(){const t=new Date();t.setHours(0,0,0,0);let l=[];
@@ -918,7 +930,18 @@ function raceList(){const t=new Date();t.setHours(0,0,0,0);let l=[];
 function renderRaces(){const l=raceList(),row=$('raceRow'),b=$('raceBox');b.hidden=!l.length;row.hidden=!l.length;if(!l.length)return;
   const jj=j=>j?'J-'+j:'Jour J';$('raceJ').textContent=jj(l[0].j);b.querySelector('span').textContent=String(l[0].name).replace(/^(Marathon|Corrida) de /,'');
   row.innerHTML=l.map((r,i)=>`<div class="rc${i?'':' r0'}"><span class="rn">${esc(String(r.name).slice(0,40))}</span><b class="mono">${jj(r.j)}</b><span class="rd">${esc(parseKey(r.d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}))}${r.sub?' · '+esc(String(r.sub).slice(0,40)):''}</span>${r.goal?`<em>Objectif ${esc(String(r.goal).slice(0,24))}</em>`:''}</div>`).join('')}
-function renderToday(){const el=$('todayPlan');if(!plan||isDemo){el.hidden=true;return}
+function renderWkSess(){const el=$('wkSess');if(!plan||isDemo){el.hidden=true;return}
+  const t0=new Date();t0.setHours(0,0,0,0);const tk=dkey(t0),m=monday(t0),days=[];
+  for(let i=0;i<7;i++){const k=dkey(addDays(m,i));days.push([k,dayPlan(k)])}
+  const all=days.flatMap(d=>d[1]);if(!all.length){el.hidden=true;return}el.hidden=false;
+  const ok=all.filter(x=>x.a).length,wk=all[0].wk;
+  el.innerHTML=`<div class="tph"><span>SÉANCES DE LA SEMAINE</span><em>${wk!=null?'S'+wk+' · ':''}${ok}/${all.length} faites</em></div>`+days.map(([k,l])=>{const d=parseKey(k),cls=k===tk?' td':k<tk?' past':'';
+    const dl=`<span class="wd${cls}">${d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}<b>${d.getDate()}</b></span>`;
+    if(!l.length)return `<div class="wsd${cls}">${dl}<div class="wsr"><span class="rest">Repos</span></div></div>`;
+    return `<div class="wsd${cls}">${dl}<div class="wsr">${l.map(x=>{const st=x.a?'ok':k<tk?'miss':k===tk?'now':'';
+      return `<details class="ws ${st}" style="--c:var(${SP[x.sp].v})"><summary><i></i><span class="wt">${esc(x.t.replace(/\s*\(.*$/,'').slice(0,46))}</span><span class="wm mono">${x.a?fmtH(x.a.sec).replace(' h ','h'):pmin(x.min||0)}</span><span class="wst">${st==='ok'?'✓':st==='miss'?'✗':''}</span></summary><div class="wx"><p>${esc(x.t)}</p>${tgt(x).length?`<span class="tg">${tgt(x).map(v=>`<em>${esc(v)}</em>`).join('')}</span>`:''}${x.a?`<button type="button" data-open="${esc(x.a.id)}">Voir la séance</button>`:''}</div></details>`}).join('')}</div></div>`}).join('')}
+$('wkSess').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openAct(b.dataset.open)});
+function renderToday(){renderWkSess();const el=$('todayPlan');if(!plan||isDemo){el.hidden=true;return}
   const k=dkey(new Date()),l=dayPlan(k);let next=null;
   if(!l.length){for(let i=1;i<10&&!next;i++){const kk=dkey(addDays(new Date(),i)),ll=dayPlan(kk);if(ll.length)next=[kk,ll]}}
   if(!l.length&&!next){el.hidden=true;return}el.hidden=false;
@@ -934,13 +957,13 @@ function planCmp(a,x){const r=[],ok=(v,lo,hi)=>v>=lo&&v<=hi?'in':v<lo?'lo':'hi';
   if(x.min){const d=a.sec/60-x.min;r.push(['Durée',fmtH(a.sec),pmin(x.min),Math.abs(d)<=Math.max(5,x.min*.1)?'conforme':(d>0?'+':'−')+Math.round(Math.abs(d))+"'",Math.abs(d)<=Math.max(5,x.min*.1)?'in':'hi'])}
   return `<div class="pcmp"><span class="pch">Prévu · S${x.wk??''} ${esc(SLOTN[x.s]||'')}</span><p>${esc(x.t)}</p>${r.map(v=>`<div class="pr ${v[4]}"><b>${v[0]}</b><span class="mono">${esc(v[1])}</span><span>cible ${esc(v[2])}</span><em>${esc(v[3])}</em></div>`).join('')}${!cont?'<p class="note">Séance fractionnée : la moyenne de la séance ne reflète pas les blocs. Comparaison par tour quand le détail des tours sera synchronisé.</p>':''}</div>`}
 function renderPlanStats(){const sec=$('plSec');if(!plan||isDemo){sec.hidden=true;return}sec.hidden=false;
-  const wks=new Map();for(const x of plan.s){const k=dkey(monday(parseKey(x.d)));const w=wks.get(k)||wks.set(k,{wk:x.wk,by:{},tot:0}).get(k);w.tot+=x.min||0;w.by[x.sp]=(w.by[x.sp]||0)+(x.min||0)}
+  const wks=new Map();for(const x of plan.s){const k=dkey(monday(parseKey(x.d)));const w=wks.get(k)||wks.set(k,{wk:x.wk,by:{},tot:0}).get(k);if(x.sp!=='str')w.tot+=x.min||0;w.by[x.sp]=(w.by[x.sp]||0)+(x.min||0)}
   const now=dkey(monday(new Date())),wmap=new Map(weeks.map(w=>[w.key,w]));let pt=0,dt=0;
-  const rows=[...wks.keys()].sort().map(k=>{const p=wks.get(k),w=wmap.get(k),past=k<=now,done=w?w.sec/60:0;if(k<now){pt+=p.tot;dt+=done}
+  const rows=[...wks.keys()].sort().map(k=>{const p=wks.get(k),w=wmap.get(k),past=k<=now,done=w?(w.sec-(w.by.str?w.by.str.sec:0))/60:0;if(k<now){pt+=p.tot;dt+=done}
     const pc=p.tot?Math.round(done/p.tot*100):0;
     return `<div class="plr${k===now?' cur':''}${past?'':' fut'}"><b>S${p.wk??''}</b><span>${esc(short(parseKey(k)))}</span><span class="mono">${pmin(Math.round(p.tot))}</span><span class="mono">${past?pmin(Math.round(done)):'–'}</span><span class="mono ${past?(pc>=90?'up':pc>=70?'':'dn'):''}">${past?pc+' %':''}</span><span class="pls">${SPORTS.filter(s=>p.by[s.k]).map(s=>{const d=w&&w.by[s.k]?w.by[s.k].sec/60:0;return `<i style="--c:var(${s.v})" title="${s.n}">${past?pmin(Math.round(d))+'/':''}${pmin(Math.round(p.by[s.k]))}</i>`}).join('')}</span></div>`}).join('');
-  $('plTip').textContent=(plan.name||'Programme')+(pt?` · semaines passées : ${pmin(Math.round(dt))} réalisées sur ${pmin(Math.round(pt))} prévues (${Math.round(dt/pt*100)} %)`:'');
-  $('plOut').innerHTML=`<div class="plr plh"><b>Sem.</b><span>Lundi</span><span>Prévu</span><span>Fait</span><span>%</span><span>Par sport (fait/prévu)</span></div>${rows}`;
+  $('plTip').textContent=(plan.name||'Programme')+' · * hors muscu, comme le tableau du PDF'+(pt?` · semaines passées : ${pmin(Math.round(dt))} réalisées sur ${pmin(Math.round(pt))} prévues (${Math.round(dt/pt*100)} %)`:'');
+  $('plOut').innerHTML=`<div class="plr plh"><b>Sem.</b><span>Lundi</span><span>Prévu*</span><span>Fait*</span><span>%</span><span>Par sport (fait/prévu)</span></div>${rows}`;
   const cur=$('plOut').querySelector('.cur');if(cur)cur.scrollIntoView&&0}
 
 // ---------- Montée en charge ----------
