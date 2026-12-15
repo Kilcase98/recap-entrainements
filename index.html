@@ -335,6 +335,11 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
       <div class="row"><button class="pri" type="submit">Enregistrer et synchroniser</button><button type="button" id="syncNow">Synchroniser maintenant</button><button type="button" id="syncOff">Désactiver</button></div>
     </form>
     <p class="note" id="syncState"></p>
+    <details class="probe"><summary>Diagnostic des données Garmin disponibles</summary>
+      <p class="note">Vérifie quelles données (sommeil, VFC, Body Battery, poids, VO2max, détail des séances) ta clé Garmin permet de lire. Le résultat ne contient que des noms de champs, aucune valeur personnelle.</p>
+      <div class="row"><button type="button" id="probeGo">Lancer le diagnostic</button><button type="button" id="probeCopy" hidden>Copier le résultat</button></div>
+      <pre id="probeOut" style="white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:300px;overflow:auto"></pre>
+    </details>
   </section>
   <section class="panel">
     <h2>Mes données</h2>
@@ -1128,6 +1133,14 @@ if(!window.claude){
     if(!/^https:\/\//.test(url)){$('syncState').textContent='L\'adresse doit commencer par https://';return}
     setSyncCfg({url,token,last:0});cloudSync(true);userSync(false)});
   $('syncNow').addEventListener('click',()=>cloudSync(true));
+  $('probeGo').addEventListener('click',async()=>{const c=syncCfg(),o=$('probeOut');if(!c){o.textContent='Configure d\'abord la synchro ci-dessus.';return}
+    o.textContent='Diagnostic en cours (10–20 s)…';$('probeCopy').hidden=true;
+    try{const r=await fetch(c.url.replace(/\/+$/,'')+'/api/probe',{headers:{Authorization:'Bearer '+c.token}});
+      if(r.status===404){o.textContent='Ton serveur n\'a pas encore ce diagnostic : mets à jour son code (Edit code › Deploy).';return}
+      const j=await r.json();o.textContent=JSON.stringify(j);
+      o.insertAdjacentText('afterbegin',Object.entries(j).map(([k,v])=>k+' : '+(v&&v.status===200?'✓':'✗ '+(v&&(v.status||v.error)||v))).join('\n')+'\n\n');$('probeCopy').hidden=false}
+    catch(e){o.textContent='Échec : '+(e.message||e)}});
+  $('probeCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('probeOut').textContent);msg('Résultat copié : colle-le dans la conversation.')}catch(_){msg('Copie impossible : sélectionne le texte à la main.')}});
   $('syncOff').addEventListener('click',()=>{setSyncCfg(null);$('syncUrl').value='';$('syncTok').value='';$('syncState').textContent='Synchro désactivée (tes séances restent dans l\'app).'});
   let lastAuto=0;
   const auto=()=>{if(document.visibilityState==='hidden'){if(upT)userSync(true,true);return}if(Date.now()-lastAuto>10*60000){lastAuto=Date.now();cloudSync(false);userSync(false)}};

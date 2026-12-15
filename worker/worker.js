@@ -52,6 +52,7 @@ export default {
         return json(merged);
       }
       if (url.pathname.startsWith('/api/off/') && req.method === 'GET') return json(...await off(url));
+      if (url.pathname === '/api/probe' && req.method === 'GET') return json(await probe(env));
       if (url.pathname === '/api/debug' && req.method === 'GET') {
         // Pour vérifier le format renvoyé par Garmin : clés et types de la 1re activité (sans les valeurs)
         const tok = await token(env);
@@ -86,6 +87,37 @@ function userMerge(a, b) {
   if (b.ru > o.ru) { o.r = b.r; o.ru = b.ru; }
   if (b.pu > o.pu) { o.prof = b.prof; o.pu = b.pu; }
   return o;
+}
+
+// Diagnostic : quelles données santé la clé Garmin donne-t-elle ? Renvoie uniquement le code HTTP
+// et la structure (noms des champs, types) de chaque réponse — aucune valeur.
+function shape(v, d = 0) {
+  if (Array.isArray(v)) return v.length ? [shape(v[0], d)] : [];
+  if (v && typeof v === 'object') return d >= 2 ? 'object' : Object.fromEntries(Object.keys(v).slice(0, 80).map(k => [k, shape(v[k], d + 1)]));
+  return v === null ? 'null' : typeof v;
+}
+async function probe(env) {
+  const tok = await token(env), H = { Authorization: 'Bearer ' + tok, Accept: 'application/json' };
+  const day = new Date(Date.now() - 864e5).toISOString().slice(0, 10), wk = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const list = await (await fetch(`${LIST_URL}?start=0&limit=1`, { headers: H })).json().catch(() => []);
+  const aid = [].concat(list)[0] && [].concat(list)[0].activityId;
+  const P = {
+    summaries: `/usersummary-service/v2/dailysummaries?startDate=${wk}&endDate=${day}`,
+    sleep: `/sleep-service/sleep/dailySleep?date=${day}`,
+    hrv: `/hrv-service/hrv/daily/${wk}/${day}`,
+    bodyBattery: `/wellness-service/wellness/bodyBattery/reports/daily?startDate=${wk}&endDate=${day}&chunks=4`,
+    heartRate: `/wellness-service/wellness/dailyHeartRate?date=${day}`,
+    weight: `/weight-service/weight/range/${wk}/${day}`,
+    vo2max: `/metrics-service/metrics/maxmet/daily/${wk}/${day}`,
+    activity: aid ? `/activity-service/activity/${aid}` : null,
+  };
+  const out = {};
+  for (const [k, path] of Object.entries(P)) {
+    if (!path) { out[k] = 'aucune activité'; continue; }
+    try { const r = await fetch(G + path, { headers: H }); const t = await r.text(); let sh; try { sh = shape(JSON.parse(t)); } catch (e) { sh = 'non-JSON (' + t.length + ' car.)'; } out[k] = { status: r.status, shape: sh }; }
+    catch (e) { out[k] = { error: String(e && e.message || e) }; }
+  }
+  return out;
 }
 
 // Open Food Facts via le serveur (l'appel direct depuis Safari est bloqué). Réponses gardées 24 h dans le cache Cloudflare.
