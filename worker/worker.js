@@ -72,20 +72,24 @@ export default {
   },
 };
 
-// Données perso de l'app (journal alimentaire, récents, profil) : sauvegarde + fusion multi-appareils.
-// Par jour, la version la plus récente (horodatage u[jour]) l'emporte ; idem pour les récents (ru) et le profil (pu).
+// Données perso de l'app (journal alimentaire, récents, profil, programme d'entraînement) : sauvegarde + fusion multi-appareils.
+// Par jour, la version la plus récente (horodatage u[jour]) l'emporte ; idem pour les récents (ru), le profil (pu) et le programme (plu).
 async function userGet(env) { return userClean(await env.DATA.get('user', 'json')); }
 function userClean(o) {
   o = o && typeof o === 'object' ? o : {};
   const days = {}, u = {}, D = o.days && typeof o.days === 'object' ? o.days : {}, U = o.u && typeof o.u === 'object' ? o.u : {};
   for (const k of Object.keys(U)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && +U[k] > 0) { u[k] = +U[k]; days[k] = Array.isArray(D[k]) ? D[k].slice(0, 200) : []; }
-  return { days, u, r: Array.isArray(o.r) ? o.r.slice(0, 50) : [], ru: +o.ru || 0, prof: o.prof && typeof o.prof === 'object' ? o.prof : null, pu: +o.pu || 0 };
+  return { days, u, r: Array.isArray(o.r) ? o.r.slice(0, 50) : [], ru: +o.ru || 0, prof: o.prof && typeof o.prof === 'object' ? o.prof : null, pu: +o.pu || 0, plan: planOk(o.plan) ? o.plan : null, plu: +o.plu || 0 };
+}
+function planOk(p) {
+  return !!p && typeof p === 'object' && Array.isArray(p.s) && p.s.length > 0 && p.s.length < 2000 && JSON.stringify(p).length < 1e6;
 }
 function userMerge(a, b) {
-  const o = { days: { ...a.days }, u: { ...a.u }, r: a.r, ru: a.ru, prof: a.prof, pu: a.pu };
+  const o = { days: { ...a.days }, u: { ...a.u }, r: a.r, ru: a.ru, prof: a.prof, pu: a.pu, plan: a.plan, plu: a.plu };
   for (const k of Object.keys(b.u)) if (!(o.u[k] >= b.u[k])) { o.u[k] = b.u[k]; o.days[k] = b.days[k]; }
   if (b.ru > o.ru) { o.r = b.r; o.ru = b.ru; }
   if (b.pu > o.pu) { o.prof = b.prof; o.pu = b.pu; }
+  if (b.plu > o.plu) { o.plan = b.plan; o.plu = b.plu; }
   return o;
 }
 
