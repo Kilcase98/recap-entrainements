@@ -375,7 +375,7 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
     <h2 id="fsTitle">Ajouter un aliment</h2>
     <div class="chips" id="fsMeal" role="group" aria-label="Repas"></div>
     <form id="fsForm" class="fsrow"><input id="fsQ" type="search" placeholder="Rechercher : riz, banane, yaourt…" autocomplete="off" enterkeyhint="search"><button type="button" id="fsScan" aria-label="Scanner un code-barres">▥ Scan</button></form>
-    <div class="fscam" id="fsCam" hidden><div class="camwrap"><video id="fsVideo" playsinline muted></video><i class="camframe"></i></div><p class="note" id="fsCamMsg">Vise le code-barres…</p><div class="row"><input id="fsCode" type="text" inputmode="numeric" placeholder="ou tape le code" style="flex:1"><button type="button" id="fsCodeGo">OK</button><button type="button" id="fsCamStop">Fermer</button></div></div>
+    <div class="fscam" id="fsCam" hidden><div class="camwrap"><video id="fsVideo" playsinline muted></video><i class="camframe"></i></div><p class="note" id="fsCamMsg">Vise le code-barres…</p><div class="row"><button type="button" id="fsPhotoBtn" style="flex:1">Photo du code-barres</button><input id="fsPhoto" type="file" accept="image/*" capture="environment" hidden></div><div class="row"><input id="fsCode" type="text" inputmode="numeric" placeholder="ou tape le code" style="flex:1"><button type="button" id="fsCodeGo">OK</button><button type="button" id="fsCamStop">Fermer</button></div></div>
     <div id="fsRes" class="fslist"></div>
     <button type="button" id="fsOff" class="wide">Chercher dans les produits du commerce (Open Food Facts)</button>
   </div>
@@ -1005,42 +1005,60 @@ async function byCode(code){
   try{const j=await offFetch('product',code);const x=j&&j.status===1?fromOff({...j.product,code}):null;
     if(x)pick(x);else{$('fsCam').hidden=false;$('fsCamMsg').textContent='Produit '+code+' introuvable ou sans valeurs nutritionnelles dans Open Food Facts.'}}
   catch(e){$('fsCam').hidden=false;$('fsCamMsg').textContent='Open Food Facts ne répond pas ('+(e.name==='AbortError'?'délai dépassé':e.message||'réseau')+'). Tu peux chercher l\'aliment par son nom.'}}
-// scan : on capture une bande centrale de l'image (agrandie) et on la décode
-// avec BarcodeDetector si dispo, sinon ZXing ; rotation 90° une image sur deux
-let stream=null,scanT=0,scanOn=0;
+// scan v3 : flux caméra (bande centrale agrandie, rotation 1 image sur 2, zoom ×2 si dispo)
+// + secours « photo » : l'appareil photo natif d'iOS fait la mise au point de près, on décode la photo.
+let stream=null,scanT=0,scanOn=0,RD=null;
 function stopCam(){scanOn++;clearTimeout(scanT);scanT=0;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('fsVideo').srcObject=null}
 function loadZX(){return window.ZXing?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='vendor/zxing.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
+async function reader(){if(RD)return RD;let det=null,zr=null;
+  if('BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('ean_13'))det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e'].filter(x=>f.includes(x))})}catch(_){}}
+  if(!det){await loadZX();const H=new Map();H.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);H.set(ZXing.DecodeHintType.TRY_HARDER,true);zr=new ZXing.MultiFormatReader();zr.setHints(H)}
+  return RD={det,zr,kind:det?'natif':'zxing'}}
+async function decodeCv(cv){const r=await reader();
+  if(r.det){try{const x=await r.det.detect(cv);return x[0]&&x[0].rawValue||''}catch(_){return ''}}
+  try{return r.zr.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(cv)))).getText()}catch(_){return ''}}
+const SCV=document.createElement('canvas'),SCX=SCV.getContext('2d',{willReadFrequently:true});
+// dessine la zone (sx,sy,sw,sh) de src dans le canevas, agrandie/réduite à ~maxPx, tournée de 90° si rot
+function drawZone(src,sx,sy,sw,sh,maxPx,rot){const k=Math.min(2.5,maxPx/Math.max(sw,sh)),w=Math.max(1,Math.round(sw*k)),h=Math.max(1,Math.round(sh*k));
+  SCX.setTransform(1,0,0,1,0,0);if(rot){SCV.width=h;SCV.height=w;SCX.translate(h,0);SCX.rotate(Math.PI/2)}else{SCV.width=w;SCV.height=h}
+  SCX.drawImage(src,sx,sy,sw,sh,0,0,w,h);return SCV}
 $('fsScan').addEventListener('click',async()=>{
   stopCam();const run=scanOn;$('fsCam').hidden=false;$('fsCamMsg').textContent='Ouverture de la caméra…';const v=$('fsVideo');
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('fsCamMsg').textContent='Caméra indisponible ici : tape le code sous le code-barres.';return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('fsCamMsg').textContent='Caméra indisponible ici : utilise « Photo » ou tape le code.';return}
   try{
-    let det=null,zr=null;
-    if('BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('ean_13'))det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e'].filter(x=>f.includes(x))})}catch(_){}}
-    if(!det){await loadZX();const H=new Map();H.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);H.set(ZXing.DecodeHintType.TRY_HARDER,true);zr=new ZXing.MultiFormatReader();zr.setHints(H)}
+    const rd=await reader();
     const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:false});
     if(run!==scanOn){st.getTracks().forEach(t=>t.stop());return}
-    stream=st;v.srcObject=st;await v.play();
-    try{const tr=st.getVideoTracks()[0],cap=tr.getCapabilities&&tr.getCapabilities();if(cap&&cap.focusMode&&cap.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(_){}
-    $('fsCamMsg').textContent='Place le code-barres dans le cadre, à 10–15 cm.';
-    const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});let n=0,busy=false;
+    stream=st;v.srcObject=st;await v.play();let zoom='';
+    try{const tr=st.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{},adv={};
+      if(cap.focusMode&&cap.focusMode.includes('continuous'))adv.focusMode='continuous';
+      if(cap.zoom&&cap.zoom.max>=1.5){adv.zoom=Math.min(cap.zoom.max,2);zoom=' · zoom ×'+adv.zoom}
+      if(Object.keys(adv).length)await tr.applyConstraints({advanced:[adv]})}catch(_){}
+    $('fsCamMsg').textContent='Code-barres dans le cadre, téléphone à 20–30 cm (trop près = flou).';
+    let n=0,busy=false;
     const tick=async()=>{if(run!==scanOn)return;
       if(!busy&&v.readyState>=2&&v.videoWidth){busy=true;n++;
-        try{const W=v.videoWidth,Hh=v.videoHeight,rot=n%2===0;
-          // zone visible = centre ; bande de 80 % de large × 40 % de haut (ou l'inverse en rotation)
-          const sw=Math.round((rot?0.4:0.8)*Math.min(W,Hh*1.4)),sh=Math.round((rot?0.8:0.4)*Math.min(W,Hh*1.4)*(rot?1:1)),sx=Math.max(0,(W-sw)>>1),sy=Math.max(0,(Hh-Math.min(sh,Hh))>>1),h2=Math.min(sh,Hh);
-          const scale=Math.min(2,1200/Math.max(sw,h2));
-          if(rot){cv.width=Math.round(h2*scale);cv.height=Math.round(sw*scale);cx.setTransform(1,0,0,1,0,0);cx.translate(cv.width,0);cx.rotate(Math.PI/2);cx.drawImage(v,sx,sy,sw,h2,0,0,sw*scale,h2*scale)}
-          else{cv.width=Math.round(sw*scale);cv.height=Math.round(h2*scale);cx.setTransform(1,0,0,1,0,0);cx.drawImage(v,sx,sy,sw,h2,0,0,cv.width,cv.height)}
-          let code='';
-          if(det){const r=await det.detect(cv);code=r[0]&&r[0].rawValue||''}
-          else{try{code=zr.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(cv)))).getText()}catch(_){}}
+        try{const W=v.videoWidth,H=v.videoHeight,rot=n%2===0,b=Math.min(W,H*1.4);
+          const sw=Math.round((rot?0.45:0.85)*b),sh=Math.min(H,Math.round((rot?0.85:0.45)*b));
+          const code=await decodeCv(drawZone(v,Math.max(0,(W-sw)>>1),Math.max(0,(H-sh)>>1),Math.min(sw,W),sh,1200,rot));
           if(code&&run===scanOn){byCode(code);return}
-          if(n%20===0)$('fsCamMsg').textContent='Recherche du code-barres… (rapproche ou éloigne doucement, évite les reflets)';
+          if(n%25===0)$('fsCamMsg').textContent=`Recherche… ${n} images analysées (${W}×${H}, ${rd.kind}${zoom}). Éloigne un peu le téléphone, ou utilise « Photo ».`;
         }catch(_){}finally{busy=false}}
       scanT=setTimeout(tick,120)};
     tick();
-  }catch(e){stopCam();$('fsCamMsg').textContent='Caméra refusée ou indisponible : tape le code sous le code-barres.'}
+  }catch(e){stopCam();$('fsCamMsg').textContent='Caméra refusée ou indisponible : utilise « Photo » ou tape le code.'}
 });
+// secours : photo prise avec l'appareil photo natif
+$('fsPhotoBtn').addEventListener('click',()=>{stopCam();$('fsPhoto').value='';$('fsPhoto').click()});
+$('fsPhoto').addEventListener('change',async()=>{const f=$('fsPhoto').files&&$('fsPhoto').files[0];if(!f)return;
+  $('fsCam').hidden=false;$('fsCamMsg').textContent='Lecture de la photo…';
+  let img;try{img=await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ko;im.src=URL.createObjectURL(f)})}catch(_){$('fsCamMsg').textContent='Photo illisible.';return}
+  try{const W=img.naturalWidth,H=img.naturalHeight,tries=[];
+    for(const rot of [false,true]){tries.push([0,0,W,H,1600,rot]);
+      for(const c of [0.6,0.35]){const cw=Math.round(W*(rot?c:Math.min(1,c*1.6))),ch=Math.round(H*(rot?Math.min(1,c*1.6):c));tries.push([(W-cw)>>1,(H-ch)>>1,cw,ch,1400,rot])}}
+    for(let i=0;i<tries.length;i++){$('fsCamMsg').textContent=`Analyse de la photo (${i+1}/${tries.length})…`;await new Promise(r=>setTimeout(r,0));const code=await decodeCv(drawZone(img,...tries[i]));if(code){URL.revokeObjectURL(img.src);byCode(code);return}}
+    $('fsCamMsg').textContent='Aucun code-barres lu sur la photo. Reprends-la bien à plat, nette, avec le code-barres au centre, ou tape les chiffres.'}
+  finally{URL.revokeObjectURL(img.src)}});
 $('fsCamStop').addEventListener('click',()=>{stopCam();$('fsCam').hidden=true});
 $('fsCodeGo').addEventListener('click',()=>byCode($('fsCode').value));
 function openFood(m){fMeal=m;
