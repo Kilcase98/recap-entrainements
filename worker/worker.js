@@ -79,17 +79,18 @@ function userClean(o) {
   o = o && typeof o === 'object' ? o : {};
   const days = {}, u = {}, D = o.days && typeof o.days === 'object' ? o.days : {}, U = o.u && typeof o.u === 'object' ? o.u : {};
   for (const k of Object.keys(U)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && +U[k] > 0) { u[k] = +U[k]; days[k] = Array.isArray(D[k]) ? D[k].slice(0, 200) : []; }
-  return { days, u, r: Array.isArray(o.r) ? o.r.slice(0, 50) : [], ru: +o.ru || 0, prof: o.prof && typeof o.prof === 'object' ? o.prof : null, pu: +o.pu || 0, plan: planOk(o.plan) ? o.plan : null, plu: +o.plu || 0 };
+  return { days, u, r: Array.isArray(o.r) ? o.r.slice(0, 50) : [], ru: +o.ru || 0, prof: o.prof && typeof o.prof === 'object' ? o.prof : null, pu: +o.pu || 0, plan: planOk(o.plan) ? o.plan : null, plu: +o.plu || 0, my: Array.isArray(o.my) ? o.my.slice(0, 500) : [], mu: +o.mu || 0 };
 }
 function planOk(p) {
   return !!p && typeof p === 'object' && Array.isArray(p.s) && p.s.length > 0 && p.s.length < 2000 && JSON.stringify(p).length < 1e6;
 }
 function userMerge(a, b) {
-  const o = { days: { ...a.days }, u: { ...a.u }, r: a.r, ru: a.ru, prof: a.prof, pu: a.pu, plan: a.plan, plu: a.plu };
+  const o = { days: { ...a.days }, u: { ...a.u }, r: a.r, ru: a.ru, prof: a.prof, pu: a.pu, plan: a.plan, plu: a.plu, my: a.my, mu: a.mu };
   for (const k of Object.keys(b.u)) if (!(o.u[k] >= b.u[k])) { o.u[k] = b.u[k]; o.days[k] = b.days[k]; }
   if (b.ru > o.ru) { o.r = b.r; o.ru = b.ru; }
   if (b.pu > o.pu) { o.prof = b.prof; o.pu = b.pu; }
   if (b.plu > o.plu) { o.plan = b.plan; o.plu = b.plu; }
+  if (b.mu > o.mu) { o.my = b.my; o.mu = b.mu; }
   return o;
 }
 
@@ -126,6 +127,28 @@ async function probe(env) {
 
 // Open Food Facts via le serveur (l'appel direct depuis Safari est bloqué). Réponses gardées 24 h dans le cache Cloudflare.
 const OFF = 'https://world.openfoodfacts.org', OFF_F = 'code,product_name,product_name_fr,brands,nutriments,serving_quantity';
+const OFF_S = 'https://search.openfoodfacts.org';
+// Search-a-licious renvoie des étiquettes : ['xx:red-bull'] -> 'Red Bull'
+function brandTxt(b) {
+  return (Array.isArray(b) ? b : b ? [b] : []).map(t => {
+    t = String(t).replace(/^[a-z]{2}:/, '').trim();
+    return /\s/.test(t) || !t.includes('-') ? t : t.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }).filter(Boolean).join(',');
+}
+// GET JSON gardé 24 h dans le cache Cloudflare ; null si erreur
+async function offGet(target) {
+  try {
+    const cache = typeof caches !== 'undefined' ? caches.default : null, key = new Request(target);
+    let r = cache && await cache.match(key);
+    if (!r) {
+      r = await fetch(target, { headers: { 'User-Agent': 'RecapEntrainement/1.0 (usage personnel)', Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+      if (!r.ok) return null;
+      r = new Response(await r.text(), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=86400' } });
+      if (cache) await cache.put(key, r.clone());
+    }
+    return JSON.parse(await r.text());
+  } catch (e) { return null; }
+}
 async function off(url) {
   let target;
   if (url.pathname === '/api/off/product') {
@@ -135,6 +158,9 @@ async function off(url) {
   } else if (url.pathname === '/api/off/search') {
     const q = (url.searchParams.get('q') || '').trim().slice(0, 80);
     if (!q) return [{ error: 'recherche vide' }, 400];
+    // 1) Search-a-licious (moteur de recherche officiel d'Open Food Facts, tolérant aux fautes) ; 2) secours : ancienne recherche (10 req/min)
+    const sal = await offGet(`${OFF_S}/search?q=${encodeURIComponent(q)}&langs=fr,en&page_size=30&fields=${OFF_F}`);
+    if (sal && Array.isArray(sal.hits)) return [{ products: sal.hits.map(h => ({ ...h, brands: brandTxt(h.brands) })), via: 'search' }, 200];
     target = `${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=25&lc=fr&cc=fr&fields=${OFF_F}`;
   } else return [{ error: 'not found' }, 404];
   const cache = typeof caches !== 'undefined' ? caches.default : null, key = new Request(target);
