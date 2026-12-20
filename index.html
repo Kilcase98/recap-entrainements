@@ -107,6 +107,13 @@ label.btn input{position:absolute;opacity:0;width:1px;height:1px}
 .race{align-self:flex-start;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .race b{font-size:20px;color:#FFB86B}.race span{font-size:10px;color:var(--soft)}
 .race.hh{display:none}
+.wtf{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;align-items:end}.wtf label{display:grid;gap:4px;font-size:12.5px;color:var(--soft)}
+.wtf input{font:16px Inter,system-ui,sans-serif;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);min-width:0;width:100%}.wtf button{min-height:44px}
+.wtc{margin-top:14px}.wtc svg{width:100%;height:auto;display:block;margin-top:10px;overflow:visible}.wtv{font:600 11px "JetBrains Mono",monospace;fill:var(--ink)}.wtx{font:500 10.5px Inter;fill:var(--soft)}
+.wtk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wtk div{padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);display:grid}.wtk b{font-size:17px}.wtk span{font-size:11px;color:var(--soft)}
+.wtl{margin-top:12px;display:grid}.wtl div{display:grid;grid-template-columns:minmax(0,1fr) auto 56px 36px;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.wtl span{color:var(--soft)}.wtl em{font-style:normal;font-size:12px;text-align:right}
+.wtl button{min-height:32px;width:32px;padding:0;border-radius:50%;font-size:16px;color:var(--soft)}
+
 .wsnav{display:flex;align-items:center;gap:10px;margin-bottom:6px}.wsnav>div{flex:1;min-width:0;display:grid;text-align:center}.wsnav b{font:600 11px Inter;letter-spacing:.08em;color:#FFB86B}.wsnav span{font-size:12px;color:var(--soft)}
 .wsnav button{flex:none;width:40px;min-height:40px;padding:0;border-radius:50%;font-size:22px;line-height:1}.wsnav button:disabled{opacity:.3}
 .wsnow{width:100%;margin-top:10px;min-height:40px;font-size:13px}
@@ -449,6 +456,10 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
   </div>
   <p class="sgh">PROFIL</p>
   <div class="sgrp rise" style="--i:3">
+    <details class="srow" id="rowWt"><summary><i class="si" style="--c:#2ED3C6"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8.5 10a4.5 4.5 0 0 1 7 0M12 10l1.5-2"/></svg></i><span class="st"><b>Suivi du poids</b><em id="wtSum"></em></span><i class="chev"></i></summary><div class="sbody">
+      <form id="wtForm" class="wtf"><label>Date<input id="wtD" type="date" required></label><label>Poids (kg)<input id="wtKg" type="number" inputmode="decimal" min="30" max="250" step="0.1" required></label><button class="pri" type="submit">Ajouter</button></form>
+      <div id="wtChart" class="wtc"></div><div id="wtList" class="wtl"></div>
+    </div></details>
     <details class="srow"><summary><i class="si" style="--c:#B07CFF"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></i><span class="st"><b>Profil et nutrition</b><em id="pfSum"></em></span><i class="chev"></i></summary><div class="sbody"><p class="note">Sert à estimer tes besoins. Reste sur ce téléphone et ton serveur.</p><form id="profForm" class="sform pgrid">
       <label>Poids (kg)<input id="pfKg" type="number" inputmode="decimal" min="30" max="250" step="0.1" required></label>
       <label>Taille (cm)<input id="pfCm" type="number" inputmode="numeric" min="120" max="230" required></label>
@@ -1280,11 +1291,39 @@ $('fMeals').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),
   if(a)openFood(+a.dataset.add);
   if(d){const dk=dkey(fDate),l=fdb.d[dk]||[];l.splice(+d.dataset.del,1);if(!l.length)delete fdb.d[dk];fSave(dk);renderFood()}});
 // profil
-function fillProf(){const p=prof();if(p){$('pfKg').value=p.kg;$('pfCm').value=p.cm;$('pfAge').value=p.age;$('pfSex').value=p.sex;$('pfAct').value=String(p.act);$('pfGoal').value=String(p.goal);$('pfSpt').value=String(p.spt>0&&p.spt<=1?p.spt:0.75);$('pfRace').value=p.race||'';$('pfName').value=p.name||''}else $('pfSpt').value='0.75'}
+function fillProf(){if($('wtList'))renderWeight();const p=prof();if(p){$('pfKg').value=p.kg;$('pfCm').value=p.cm;$('pfAge').value=p.age;$('pfSex').value=p.sex;$('pfAct').value=String(p.act);$('pfGoal').value=String(p.goal);$('pfSpt').value=String(p.spt>0&&p.spt<=1?p.spt:0.75);$('pfRace').value=p.race||'';$('pfName').value=p.name||''}else $('pfSpt').value='0.75'}
 fillProf();
+// ---------- Suivi du poids (gardé dans le profil : sauvegardé et synchronisé avec lui) ----------
+function profRaw(){try{const p=JSON.parse(localStorage.getItem(PK)||'null');return p&&typeof p==='object'?p:{}}catch(_){return {}}}
+function kgTxt(v){return v.toFixed(1).replace('.',',')}
+function renderWeight(){const w=(profRaw().w||[]).filter(x=>Array.isArray(x)&&/^\d{4}-\d{2}-\d{2}$/.test(x[0])&&x[1]>0).sort((a,b)=>a[0]<b[0]?-1:1);
+  if(!$('wtD').value)$('wtD').value=dkey(new Date());
+  const sd=k=>parseKey(k).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+  if(!w.length){$('wtSum').textContent='Aucune pesée';$('wtChart').innerHTML='<p class="note">Ajoute ta première pesée : la courbe se construit au fil des entrées.</p>';$('wtList').innerHTML='';return}
+  const f=w[0],l=w[w.length-1],d=l[1]-f[1],ds=(d>0?'+':d<0?'−':'')+kgTxt(Math.abs(d))+' kg';
+  $('wtSum').textContent=kgTxt(l[1])+' kg'+(w.length>1?' · '+ds+' depuis le '+sd(f[0]):'');
+  // courbe : temps réel en abscisse, valeurs exactes sur les points (tous si ≤ 10, sinon premier, dernier, min, max)
+  const W=340,H=170,P={l:8,r:8,t:22,b:22},t0=parseKey(f[0]).getTime(),t1=Math.max(t0+864e5,parseKey(l[0]).getTime()),
+    lo=Math.min(...w.map(x=>x[1])),hi=Math.max(...w.map(x=>x[1])),pad=Math.max(0.5,(hi-lo)*0.15),y0=lo-pad,y1=hi+pad,
+    X=k=>P.l+(parseKey(k).getTime()-t0)/(t1-t0)*(W-P.l-P.r),Y=v=>P.t+(y1-v)/(y1-y0)*(H-P.t-P.b),
+    mi=w.findIndex(x=>x[1]===lo),ma=w.findIndex(x=>x[1]===hi),show=i=>w.length<=10||i===0||i===w.length-1||i===mi||i===ma;
+  const pts=w.map(x=>X(x[0]).toFixed(1)+','+Y(x[1]).toFixed(1)).join(' ');
+  $('wtChart').innerHTML=`<div class="wtk"><div><b class="mono">${kgTxt(l[1])}</b><span>kg actuel</span></div><div><b class="mono ${d<0?'up':d>0?'dn':''}">${w.length>1?ds:'–'}</b><span>depuis le début</span></div><div><b class="mono">${kgTxt(lo)}</b><span>minimum</span></div></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe de poids"><polyline points="${pts}" fill="none" stroke="#2ED3C6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${w.map((x,i)=>`<circle cx="${X(x[0]).toFixed(1)}" cy="${Y(x[1]).toFixed(1)}" r="${i===w.length-1?4.5:3}" fill="${i===w.length-1?'#2ED3C6':'#0E1220'}" stroke="#2ED3C6" stroke-width="2"/>${show(i)?`<text x="${Math.min(W-14,Math.max(14,X(x[0]))).toFixed(1)}" y="${(Y(x[1])-9).toFixed(1)}" text-anchor="middle" class="wtv">${kgTxt(x[1])}</text>`:''}`).join('')}
+    <text x="${P.l}" y="${H-5}" class="wtx">${sd(f[0])}</text><text x="${W-P.r}" y="${H-5}" text-anchor="end" class="wtx">${sd(l[0])}</text></svg>`;
+  $('wtList').innerHTML=[...w].reverse().map((x,i,a)=>{const p=a[i+1],dd=p?x[1]-p[1]:0;return `<div><span>${esc(parseKey(x[0]).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/^./,c=>c.toUpperCase()))}</span><b class="mono">${kgTxt(x[1])} kg</b><em class="mono ${dd<0?'up':dd>0?'dn':''}">${p?(dd>0?'+':dd<0?'−':'')+kgTxt(Math.abs(dd)):''}</em><button type="button" data-wd="${x[0]}" aria-label="Supprimer la pesée du ${x[0]}">×</button></div>`}).join('')}
+function wtSave(w){const o=profRaw();o.w=w.sort((a,b)=>a[0]<b[0]?-1:1);if(w.length&&o.kg)o.kg=w[w.length-1][1];o.u=Date.now();
+  try{localStorage.setItem(PK,JSON.stringify(o))}catch(_){}if(w.length)$('pfKg').value=w[w.length-1][1];renderWeight();setUI();userPushSoon();if(typeof renderFood==='function'&&$('v-food').classList.contains('on'))renderFood()}
+$('wtForm').addEventListener('submit',e=>{e.preventDefault();const d=$('wtD').value,kg=+String($('wtKg').value).replace(',','.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!(kg>=30&&kg<=250)){msg('Date ou poids invalide.');return}if(d>dkey(new Date())){msg('La date est dans le futur.');return}
+  const w=(profRaw().w||[]).filter(x=>x[0]!==d);w.push([d,Math.round(kg*10)/10]);wtSave(w);$('wtKg').value='';msg('Pesée enregistrée : '+kgTxt(kg)+' kg.')});
+$('wtList').addEventListener('click',e=>{const b=e.target.closest('[data-wd]');if(!b)return;wtSave((profRaw().w||[]).filter(x=>x[0]!==b.dataset.wd))});
+renderWeight();
 $('profForm').addEventListener('submit',e=>{e.preventDefault();
   const p={kg:+$('pfKg').value.replace(',','.'),cm:+$('pfCm').value,age:+$('pfAge').value,sex:$('pfSex').value,act:+$('pfAct').value,goal:+$('pfGoal').value,spt:+$('pfSpt').value,race:/^\d{4}-\d{2}-\d{2}$/.test($('pfRace').value)?$('pfRace').value:'',name:$('pfName').value.trim().slice(0,30),u:Date.now()};
   if(!(p.kg>=30&&p.kg<=250&&p.cm>=120&&p.cm<=230&&p.age>=14&&p.age<=99)){$('pfState').textContent='Vérifie les valeurs.';return}
+  {const o=profRaw();if(Array.isArray(o.w))p.w=o.w}
   try{localStorage.setItem(PK,JSON.stringify(p))}catch(_){}$('pfState').textContent='Enregistré.';userPushSoon();renderBrief();setUI();msg('Profil enregistré : objectifs nutrition mis à jour.')});
 // --- feuille d'ajout ---
 let fMeal=0,cq=null,cur=null,offBusy=false;
