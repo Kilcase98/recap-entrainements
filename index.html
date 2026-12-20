@@ -1333,17 +1333,27 @@ async function byCode(code){
 let stream=null,scanT=0,scanOn=0,RD=null;
 function stopCam(){scanOn++;clearTimeout(scanT);scanT=0;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('fsVideo').srcObject=null}
 function loadZX(){return window.ZXing?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='vendor/zxing.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
-async function reader(){if(RD)return RD;let det=null,zr=null;
+// zxing-cpp compilé en WebAssembly (vendor/, MIT) : bien plus robuste que ZXing JS (flou, inclinaison, rotation)
+const ZWO={formats:['EAN13','EAN8','UPCA','UPCE'],tryHarder:true,tryRotate:true,tryInvert:false,maxNumberOfSymbols:1};
+function loadZW(){return window.ZXingWASM?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='vendor/zxing-wasm-reader.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})
+  .then(()=>ZXingWASM.prepareZXingModule({overrides:{locateFile:(p,pre)=>p.endsWith('.wasm')?new URL('vendor/zxing_reader.wasm',location.href).href:pre+p},fireImmediately:true}))}
+async function reader(){if(RD)return RD;let det=null,zr=null,zw=false;
   if('BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('ean_13'))det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e'].filter(x=>f.includes(x))})}catch(_){}}
-  if(!det){await loadZX();const H=new Map();H.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);H.set(ZXing.DecodeHintType.TRY_HARDER,true);zr=new ZXing.MultiFormatReader();zr.setHints(H)}
-  return RD={det,zr,kind:det?'natif':'zxing'}}
+  if(!det){try{await loadZW();zw=true}catch(_){}}
+  if(!det&&!zw){await loadZX();const H=new Map();H.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);H.set(ZXing.DecodeHintType.TRY_HARDER,true);zr=new ZXing.MultiFormatReader();zr.setHints(H)}
+  return RD={det,zr,zw,kind:det?'natif':zw?'zxing-cpp':'zxing'}}
 async function decodeCv(cv){const r=await reader();
+  if(r.zw){try{const x=await ZXingWASM.readBarcodes(cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,cv.width,cv.height),ZWO);return x[0]&&x[0].isValid?x[0].text:''}catch(_){return ''}}
   if(r.det){try{const x=await r.det.detect(cv);return x[0]&&x[0].rawValue||''}catch(_){return ''}}
   try{return r.zr.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(cv)))).getText()}catch(_){return ''}}
 const SCV=document.createElement('canvas'),SCX=SCV.getContext('2d',{willReadFrequently:true});
 // dessine la zone (sx,sy,sw,sh) de src dans le canevas, agrandie/réduite à ~maxPx, tournée de 90° si rot
+// rot : true = 90°, ou un angle en degrés (code-barres penché)
 function drawZone(src,sx,sy,sw,sh,maxPx,rot){const k=Math.min(2.5,maxPx/Math.max(sw,sh)),w=Math.max(1,Math.round(sw*k)),h=Math.max(1,Math.round(sh*k));
-  SCX.setTransform(1,0,0,1,0,0);if(rot){SCV.width=h;SCV.height=w;SCX.translate(h,0);SCX.rotate(Math.PI/2)}else{SCV.width=w;SCV.height=h}
+  SCX.setTransform(1,0,0,1,0,0);
+  if(rot===true){SCV.width=h;SCV.height=w;SCX.translate(h,0);SCX.rotate(Math.PI/2)}
+  else if(rot){const a=rot*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));SCV.width=Math.round(w*c+h*s);SCV.height=Math.round(w*s+h*c);SCX.fillStyle='#fff';SCX.fillRect(0,0,SCV.width,SCV.height);SCX.translate(SCV.width/2,SCV.height/2);SCX.rotate(a);SCX.translate(-w/2,-h/2)}
+  else{SCV.width=w;SCV.height=h}
   SCX.drawImage(src,sx,sy,sw,sh,0,0,w,h);return SCV}
 $('fsScan').addEventListener('click',async()=>{
   stopCam();const run=scanOn;$('fsCam').hidden=false;$('fsCamMsg').textContent='Ouverture de la caméra…';const v=$('fsVideo');
@@ -1361,11 +1371,13 @@ $('fsScan').addEventListener('click',async()=>{
     let n=0,busy=false;
     const tick=async()=>{if(run!==scanOn)return;
       if(!busy&&v.readyState>=2&&v.videoWidth){busy=true;n++;
-        try{const W=v.videoWidth,H=v.videoHeight,rot=n%2===0,b=Math.min(W,H*1.4);
-          const sw=Math.round((rot?0.45:0.85)*b),sh=Math.min(H,Math.round((rot?0.85:0.45)*b));
-          const code=await decodeCv(drawZone(v,Math.max(0,(W-sw)>>1),Math.max(0,(H-sh)>>1),Math.min(sw,W),sh,1200,rot));
+        try{const W=v.videoWidth,H=v.videoHeight;let cv;
+          if(rd.zw){const m=n%4,c=m===1?1:0.55,sw=Math.round(W*c),sh=Math.round(H*c);cv=drawZone(v,(W-sw)>>1,(H-sh)>>1,sw,sh,1280,m===2?22:m===3?-22:0)}
+          else{const rot=n%2===0,b=Math.min(W,H*1.4),sw=Math.round((rot?0.45:0.85)*b),sh=Math.min(H,Math.round((rot?0.85:0.45)*b));cv=drawZone(v,Math.max(0,(W-sw)>>1),Math.max(0,(H-sh)>>1),Math.min(sw,W),sh,1200,rot)}
+          const code=await decodeCv(cv);
           if(code&&run===scanOn){byCode(code);return}
-          if(n%25===0)$('fsCamMsg').textContent=`Recherche… ${n} images analysées (${W}×${H}, ${rd.kind}${zoom}). Éloigne un peu le téléphone, ou utilise « Photo ».`;
+          if(n%25===0){const d=SCX.getImageData(0,0,SCV.width,SCV.height).data;let L=0,c=0;for(let i=0;i<d.length;i+=4*97){L+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;c++}L=Math.round(L/c);
+            $('fsCamMsg').textContent=L<6?`L'image reçue par l'app est noire (${W}×${H}) : iOS bloque la lecture du flux. Utilise « Photo ».`:`Recherche… ${n} images analysées (${W}×${H}, ${rd.kind}${zoom}, lum. ${L}). Recule un peu le téléphone, ou utilise « Photo ».`}
         }catch(_){}finally{busy=false}}
       scanT=setTimeout(tick,120)};
     tick();
@@ -1376,7 +1388,10 @@ $('fsPhotoBtn').addEventListener('click',()=>{stopCam();$('fsPhoto').value='';$(
 $('fsPhoto').addEventListener('change',async()=>{const f=$('fsPhoto').files&&$('fsPhoto').files[0];if(!f)return;
   $('fsCam').hidden=false;$('fsCamMsg').textContent='Lecture de la photo…';
   let img;try{img=await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ko;im.src=URL.createObjectURL(f)})}catch(_){$('fsCamMsg').textContent='Photo illisible.';return}
-  try{const W=img.naturalWidth,H=img.naturalHeight,tries=[];
+  try{const rd=await reader();
+    if(rd.zw){try{const x=await ZXingWASM.readBarcodes(f,ZWO);if(x[0]&&x[0].isValid){byCode(x[0].text);return}}catch(_){}}
+    const W=img.naturalWidth,H=img.naturalHeight,tries=[];
+    if(rd.zw)for(const c of [0.6,0.35])for(const a of [0,15,-15,30,-30,45,-45]){const cw=Math.round(W*c),ch=Math.round(H*c);tries.push([(W-cw)>>1,(H-ch)>>1,cw,ch,1400,a])}
     for(const rot of [false,true]){tries.push([0,0,W,H,1600,rot]);
       for(const c of [0.6,0.35]){const cw=Math.round(W*(rot?c:Math.min(1,c*1.6))),ch=Math.round(H*(rot?Math.min(1,c*1.6):c));tries.push([(W-cw)>>1,(H-ch)>>1,cw,ch,1400,rot])}}
     for(let i=0;i<tries.length;i++){$('fsCamMsg').textContent=`Analyse de la photo (${i+1}/${tries.length})…`;await new Promise(r=>setTimeout(r,0));const code=await decodeCv(drawZone(img,...tries[i]));if(code){URL.revokeObjectURL(img.src);byCode(code);return}}
