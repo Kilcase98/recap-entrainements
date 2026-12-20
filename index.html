@@ -107,6 +107,12 @@ label.btn input{position:absolute;opacity:0;width:1px;height:1px}
 .race{align-self:flex-start;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .race b{font-size:20px;color:#FFB86B}.race span{font-size:10px;color:var(--soft)}
 .race.hh{display:none}
+.wsum{display:grid;gap:8px;padding:4px 0 12px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.wsb{display:flex;align-items:baseline;gap:8px}.wsb b{font:700 34px/1 "Space Grotesk",sans-serif}.wsb span{color:var(--soft);font-size:14px;white-space:nowrap}.wsb small{font-size:11px;color:var(--faint)}.wsb em{white-space:nowrap;margin-left:auto;font-style:normal;font-weight:700;color:#FFB86B}
+.wsg{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}.wsg>i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#FF8A4C,#FFB86B)}
+.wsp2{display:grid;grid-template-columns:64px minmax(0,1fr) 92px 58px;align-items:center;gap:8px;font-size:13px}.wsp2 span{color:var(--soft)}.wsp2 .wsg>i{background:var(--c)}.wsp2 b{text-align:right;font-size:13px}.wsp2 b small{color:var(--soft);font-weight:500}.wsp2 em{font-style:normal;text-align:right;font-size:12px;color:var(--soft)}
+.wsx{display:flex;align-items:center;gap:8px;min-height:32px;padding:0;border:0;background:none;color:var(--ink);font-size:13.5px;text-align:left;width:100%}.wsx>i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}.wsx .wt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--soft)}.wsx .wm{flex:none;font-size:12.5px;color:var(--soft)}.wsx .wst{flex:none;width:16px;text-align:center;color:var(--soft)}
+
 .wtf{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;align-items:end}.wtf label{display:grid;gap:4px;font-size:12.5px;color:var(--soft)}
 .wtf input{font:16px Inter,system-ui,sans-serif;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);min-width:0;width:100%}.wtf button{min-height:44px}
 .wtc{margin-top:14px}.wtc svg{width:100%;height:auto;display:block;margin-top:10px;overflow:visible}.wtv{font:600 11px "JetBrains Mono",monospace;fill:var(--ink)}.wtx{font:500 10.5px Inter;fill:var(--soft)}
@@ -352,7 +358,7 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
   <div class="races rise" style="--i:0" id="raceRow" hidden></div>
   <div class="panel rise tplan" style="--i:1" id="todayPlan" hidden></div>
   <div class="panel rise wss" style="--i:1" id="wkSess" hidden></div>
-  <div class="panel rise" style="--i:1">
+  <div class="panel rise" style="--i:1" id="wkOld">
     <div class="whead"><button id="prev" aria-label="Semaine précédente">‹</button><div class="lbl" id="weekLbl"></div><button id="next" aria-label="Semaine suivante">›</button></div>
     <div class="wtop"><div class="big num" id="wkHours"></div><div class="wmeta"><span id="wkMeta"></span><span id="wkDelta" class="delta"></span><span class="tip" id="wkDeltaN"></span></div></div>
     <div class="wbar" id="wkBar" aria-hidden="true"></div>
@@ -363,7 +369,7 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
   <div class="minis rise" style="--i:2">
     <button type="button" class="mini" id="lastAct"></button>
   </div>
-  <div class="panel rise" style="--i:2">
+  <div class="panel rise" style="--i:2" id="wkActsBox">
     <h2>Séances de la semaine</h2>
     <div class="alist" id="wkActs"></div>
   </div>
@@ -954,6 +960,12 @@ function renderRaces(){const l=raceList(),row=$('raceRow'),b=$('raceBox');b.hidd
   const jj=j=>j?'J-'+j:'Jour J';$('raceJ').textContent=jj(l[0].j);b.querySelector('span').textContent=String(l[0].name).replace(/^(Marathon|Corrida) de /,'');
   row.innerHTML=l.map((r,i)=>`<div class="rc${i?'':' r0'}"><span class="rn">${esc(String(r.name).slice(0,40))}</span><b class="mono">${jj(r.j)}</b><span class="rd">${esc(parseKey(r.d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}))}${r.sub?' · '+esc(String(r.sub).slice(0,40)):''}</span>${r.goal?`<em>Objectif ${esc(String(r.goal).slice(0,24))}</em>`:''}</div>`).join('')}
 let wsOff=0;
+// résumé de la semaine affichée : fait / prévu (hors muscu), puis par sport avec barre
+function wkSum(m,pw){const k=dkey(m),w=weeks.find(x=>x.key===k),by=w&&!isDemo?w.by:{},ds=s=>by[s]?by[s].sec/60:0;
+  const done=['run','bike','swim'].filter(s=>by[s]).reduce((t,s)=>t+ds(s),0),pt=pw?pw.tot:0,pc=pt?Math.round(done/pt*100):0;
+  const sp=SPORTS.filter(s=>(pw&&pw.by[s.k])||by[s.k]);
+  return `<div class="wsum"><div class="wsb"><b class="mono">${pmin(Math.round(done))}</b><span>/ ${pmin(pt)} prévues <small>hors muscu</small></span><em class="mono">${pc} %</em></div><i class="wsg"><i style="width:${Math.min(100,pc)}%"></i></i>
+  ${sp.map(s=>{const d=ds(s.k),p=pw&&pw.by[s.k]||0,km=by[s.k]&&by[s.k].km;return `<div class="wsp2" style="--c:var(${s.v})"><span>${s.n}</span><i class="wsg"><i style="width:${p?Math.min(100,d/p*100).toFixed(0):100}%"></i></i><b class="mono">${pmin(Math.round(d))}<small> / ${p?pmin(p):'–'}</small></b><em class="mono">${km?fmtKm(km):''}</em></div>`}).join('')}</div>`}
 function renderWkSess(){const el=$('wkSess');if(!plan||isDemo||!plan.s.length){el.hidden=true;return}
   const t0=new Date();t0.setHours(0,0,0,0);const tk=dkey(t0),m0=monday(t0),ds=plan.s.map(x=>x.d).sort();
   const lo=Math.round((monday(parseKey(ds[0]))-m0)/6048e5),hi=Math.round((monday(parseKey(ds[ds.length-1]))-m0)/6048e5);
@@ -963,12 +975,14 @@ function renderWkSess(){const el=$('wkSess');if(!plan||isDemo||!plan.s.length){e
   const sd=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
   const ttl=wsOff===0?'CETTE SEMAINE':wsOff===1?'SEMAINE PROCHAINE':wsOff===-1?'SEMAINE DERNIÈRE':(sd(m)+' – '+sd(addDays(m,6))).toUpperCase();
   el.innerHTML=`<div class="wsnav"><button type="button" data-ws="-1" aria-label="Semaine précédente"${wsOff<=lo?' disabled':''}>‹</button><div><b>${ttl}</b><span>${wk!=null?'S'+wk+' · ':''}${wsOff>0?(pw?pmin(pw.tot)+' prévues':''):ok+'/'+all.length+' faites'}${wsOff===0||wsOff===1||wsOff===-1?' · '+sd(m)+' – '+sd(addDays(m,6)):''}</span></div><button type="button" data-ws="1" aria-label="Semaine suivante"${wsOff>=hi?' disabled':''}>›</button></div>`
-    +(all.length?dayRows(days,tk):'<p class="note">Aucune séance prévue cette semaine.</p>')+(wsOff?'<button type="button" class="wsnow" data-ws="0">Revenir à cette semaine</button>':'')}
-function dayRows(days,tk){const rc=new Map(raceList().map(r=>[r.d,r]));return days.map(([k,l])=>{const d=parseKey(k),cls=k===tk?' td':k<tk?' past':'';
+    +wkSum(m,pw)+(all.length?dayRows(days,tk,{extras:1,openToday:1}):'<p class="note">Aucune séance prévue cette semaine.</p>')+(wsOff?'<button type="button" class="wsnow" data-ws="0">Revenir à cette semaine</button>':'')}
+function dayRows(days,tk,o){o=o||{};const rc=new Map(raceList().map(r=>[r.d,r]));return days.map(([k,l])=>{const d=parseKey(k),cls=k===tk?' td':k<tk?' past':'';
+    const ex=o.extras&&!isDemo?acts.filter(a=>dkey(new Date(a.start))===k&&!l.some(x=>x.a&&x.a.id===a.id)):[];
     const dl=`<span class="wd${cls}">${d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}<b>${d.getDate()}</b></span>`;
-    if(!l.length)return `<div class="wsd${cls}">${dl}<div class="wsr"><span class="rest">Repos</span></div></div>`;
+    const exh=ex.map(a=>`<button type="button" class="wsx" style="--c:var(${SP[a.sport].v})" data-open="${esc(a.id)}"><i></i><span class="wt">${esc(a.name)}</span><span class="wm mono">${fmtH(a.sec).replace(' h ','h')}</span><span class="wst">+</span></button>`).join('');
+    if(!l.length)return `<div class="wsd${cls}">${dl}<div class="wsr">${exh||'<span class="rest">Repos</span>'}</div></div>`;
     return `<div class="wsd${cls}">${dl}<div class="wsr">${l.map(x=>{const st=x.a?'ok':k<tk?'miss':k===tk?'now':'';
-      return `<details class="ws ${st}" style="--c:var(${SP[x.sp].v})"><summary><i></i><span class="wt">${esc(x.t.replace(/\s*\(.*$/,'').slice(0,46))}</span><span class="wm mono">${x.a?fmtH(x.a.sec).replace(' h ','h'):pmin(x.min||0)}</span><span class="wst">${st==='ok'?'✓':st==='miss'?'✗':''}</span></summary><div class="wx"><p>${esc(x.t)}</p>${tgt(x).length?`<span class="tg">${tgt(x).map(v=>`<em>${esc(v)}</em>`).join('')}</span>`:''}${x.a?`<button type="button" data-open="${esc(x.a.id)}">Voir la séance</button>`:''}</div></details>`}).join('')}${rc.has(k)?`<span class="wrace">🏁 ${esc(rc.get(k).name)}${rc.get(k).goal?' · '+esc(rc.get(k).goal):''}</span>`:''}</div></div>`}).join('')}
+      return `<details class="ws ${st}" style="--c:var(${SP[x.sp].v})"${o.openToday&&k===tk?' open':''}><summary><i></i><span class="wt">${esc(x.t.replace(/\s*\(.*$/,'').slice(0,46))}</span><span class="wm mono">${x.a?fmtH(x.a.sec).replace(' h ','h'):pmin(x.min||0)}</span><span class="wst">${st==='ok'?'✓':st==='miss'?'✗':''}</span></summary><div class="wx"><p>${esc(x.t)}</p>${tgt(x).length?`<span class="tg">${tgt(x).map(v=>`<em>${esc(v)}</em>`).join('')}</span>`:''}${x.a?`<button type="button" data-open="${esc(x.a.id)}">Voir la séance</button>`:''}</div></details>`}).join('')}${exh}${rc.has(k)?`<span class="wrace">🏁 ${esc(rc.get(k).name)}${rc.get(k).goal?' · '+esc(rc.get(k).goal):''}</span>`:''}</div></div>`}).join('')}
 // ---------- Onglet Programme : tout le plan, semaine par semaine ----------
 function renderPlanView(){const H=$('pvHead'),C=$('pvChips'),L=$('pvList');
   if(!plan){H.innerHTML=`<h2>Aucun programme</h2><p class="note">Importe ton fichier de programme dans Réglages › Programme d'entraînement.</p><a class="btn" href="#set">Aller aux Réglages</a>`;C.innerHTML='';L.innerHTML='';return}
@@ -993,7 +1007,7 @@ $('pvChips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');i
 $('pvList').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openAct(b.dataset.open)});
 $('wkSess').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){openAct(b.dataset.open);return}
   const n=e.target.closest('[data-ws]');if(n){const v=+n.dataset.ws;wsOff=v?wsOff+v:0;$('wkSess').dataset.u=1;renderWkSess()}});
-function renderToday(){renderWkSess();if(view==='plan')renderPlanView();const el=$('todayPlan');if(!plan||isDemo){el.hidden=true;return}
+function renderToday(){renderWkSess();{const on=!$('wkSess').hidden;$('wkOld').hidden=on;$('wkActsBox').hidden=on}if(view==='plan')renderPlanView();const el=$('todayPlan');if(!plan||isDemo||!$('wkSess').hidden){el.hidden=true;return}
   const k=dkey(new Date()),l=dayPlan(k);let next=null;
   if(!l.length){for(let i=1;i<10&&!next;i++){const kk=dkey(addDays(new Date(),i)),ll=dayPlan(kk);if(ll.length)next=[kk,ll]}}
   if(!l.length&&!next){el.hidden=true;return}el.hidden=false;
