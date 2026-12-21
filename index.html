@@ -320,6 +320,16 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
 .ftop{display:flex;align-items:center;gap:18px}.fring{position:relative;width:120px;height:120px;flex:none}.fring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .fring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.fring .in .num{font-size:24px;font-weight:700;line-height:1}.fring .in span{font-size:11px;color:var(--soft)}
 .fcal{font-size:13.5px;color:var(--soft);line-height:1.5;font-variant-numeric:tabular-nums}.fcal b{color:var(--ink)}
+#fMic summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}#fMic summary::-webkit-details-marker{display:none}
+#fMic .mt{font-weight:700;font-size:16px}#fMic .ms{flex:1;text-align:right;font:500 12px "JetBrains Mono",monospace;color:var(--soft);white-space:normal}
+#fMic .chev{width:9px;height:9px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);transition:transform .2s;flex:none;margin:0 4px 4px}#fMic[open] .chev{transform:rotate(225deg);margin-bottom:-4px}
+.mic h4{margin:14px 0 6px;font:600 12px "JetBrains Mono",monospace;color:var(--faint);letter-spacing:.04em}
+.mic .mr{display:grid;grid-template-columns:minmax(0,1fr) 56px 128px;gap:10px;align-items:center;font-size:13.5px;font-variant-numeric:tabular-nums;padding:4px 0}
+.mic .mr small{display:block;color:var(--faint);font-size:11px}
+.mic .mv{text-align:right;white-space:nowrap}.mic .mv em{font-style:normal;color:var(--soft);font-size:12px;display:block}
+.mic .bw{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}.mic .bw i{display:block;height:100%;border-radius:4px}
+.mic .bw i.lo{background:var(--down)}.mic .bw i.ok{background:var(--up,#2FE6C9)}.mic .bw i.mid{background:var(--bike)}.mic .bw i.max{background:var(--down)}
+.mic .note{margin-top:12px}
 .macs{display:grid;gap:9px;margin-top:16px}.mac{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px;font-variant-numeric:tabular-nums}
 .mac .bw{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}.mac .bw i{display:block;height:100%;border-radius:4px}.mac span:last-child{color:var(--soft);white-space:nowrap}
 .meal{padding:14px}.meal .mh2{display:flex;justify-content:space-between;align-items:center;gap:8px}.meal h3{margin:0;font-size:16px}.meal .mh2 span{font:600 13px "JetBrains Mono",monospace;color:var(--soft)}
@@ -407,6 +417,7 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
   </div>
   <div id="fNoProf" class="panel" hidden><h2>Ton profil d'abord</h2><p class="note">Pour calculer tes besoins, renseigne poids, taille, âge, sexe et objectif dans Réglages. Ces infos restent sur ton téléphone.</p><a class="btn" href="#set">Remplir mon profil</a></div>
   <div class="panel" id="fSum"></div>
+  <details class="panel" id="fMic"><summary><span class="mt">Micronutriments</span><span id="fMicSum" class="ms"></span><i class="chev"></i></summary><div id="fMicBody"></div></details>
   <div id="fMeals"></div>
   <p class="tip" style="margin:6px 4px 0">Aliments : table Ciqual (Anses, 2020) et Open Food Facts (produits, ODbL). Besoins et dépense des séances = estimations, pas un avis médical.</p>
 </section>
@@ -1296,6 +1307,36 @@ function needs(dk){
   const target=Math.max(1200,base+train+p.goal),P=1.8*p.kg,F=Math.max(0.8*p.kg,target*0.25/9),C=Math.max(0,(target-P*4-F*9)/4);
   return {bmr,base,train,spt,day,target,P,F,C,goal:p.goal,kg:p.kg};
 }
+// ---------- Micronutriments (Ciqual 2025 ANSES ; Open Food Facts quand renseigné) ----------
+// repères ANSES 2021 adultes (RNP ou AS) ; b1 : 0,1 mg par MJ consommé ; fibres : 30 g/j ; sodium : AS 1500 mg (hors pertes de sueur)
+const MIC=[
+  ['mg','Magnésium','mg','Minéraux',p=>p.sex==='f'?300:380],['k','Potassium','mg','Minéraux',()=>3500],['fe','Fer','mg','Minéraux',()=>11],
+  ['ca','Calcium','mg','Minéraux',p=>p.age<25?1000:950],['zn','Zinc','mg','Minéraux',p=>p.sex==='f'?9.3:11.7],['na','Sodium','mg','Minéraux',()=>1500],
+  ['vc','Vitamine C','mg','Vitamines',()=>110],['vd','Vitamine D','µg','Vitamines',()=>15],['b12','Vitamine B12','µg','Vitamines',()=>4],
+  ['b9','Vitamine B9 (folates)','µg','Vitamines',()=>330],['b6','Vitamine B6','mg','Vitamines',p=>p.sex==='f'?1.6:1.7],['ve','Vitamine E','mg','Vitamines',p=>p.sex==='f'?9:10],
+  ['va','Vitamine A','µg','Vitamines',p=>p.sex==='f'?650:750],['b1','Vitamine B1','mg','Vitamines',(p,k)=>Math.max(.5,k*4.184/1000*.1)],
+  ['fib','Fibres','g','Autres',()=>30],['sug','Sucres','g','Autres',null],['ags','Acides gras saturés','g','Autres',null]];
+// Open Food Facts : valeurs _100g en grammes
+const OFFM={mg:['magnesium',1e3],k:['potassium',1e3],fe:['iron',1e3],ca:['calcium',1e3],zn:['zinc',1e3],na:['sodium',1e3],vc:['vitamin-c',1e3],vd:['vitamin-d',1e6],b12:['vitamin-b12',1e6],b9:['vitamin-b9',1e6],b6:['vitamin-b6',1e3],ve:['vitamin-e',1e3],va:['vitamin-a',1e6],b1:['vitamin-b1',1e3],fib:['fiber',1],sug:['sugars',1],ags:['saturated-fat',1]};
+function offMic(n){let any=false;const m=MIC.map(([k])=>{const [f,mul]=OFFM[k],v=n[f+'_100g'];if(v==null||v===''||!isFinite(+v)||+v<0)return null;any=true;return +(+v*mul).toPrecision(3)});return any?m:null}
+let cqMap=null;
+try{$('fMic').open=localStorage.getItem('recap-mic-open')==='1'}catch(_){}
+$('fMic').addEventListener('toggle',()=>{try{localStorage.setItem('recap-mic-open',$('fMic').open?'1':'0')}catch(_){}});
+// nom Ciqual -> micros, pour les aliments ajoutés avant l'arrivée des micronutriments
+function micOf(e){if(Array.isArray(e.mi))return e.mi;if(e.src==='Ciqual'&&cqMap){const m=cqMap.get(e.n);if(m)return m}return null}
+function micTot(list,kcal){const T=MIC.map(()=>({v:0,miss:0}));
+  for(const e of list){const m=micOf(e),q=e.g/100;MIC.forEach((_,i)=>{const v=m&&m[i];if(v==null)T[i].miss++;else T[i].v+=v*q})}return T}
+const micFmt=(v,u)=>(v>=100?Math.round(v):v>=10?Math.round(v*10)/10:Math.round(v*100)/100).toLocaleString('fr-FR')+' '+u;
+function renderMic(list,kcal){const p=prof()||{sex:'h',age:30},box=$('fMic');
+  if(!list.length){box.hidden=true;return}box.hidden=false;
+  if(!cqMap&&list.some(e=>!e.mi&&e.src==='Ciqual')){loadCiqual().then(a=>{if(!cqMap){cqMap=new Map(a.filter(x=>x.mi).map(x=>[x.n,x.mi]));renderFood()}});}
+  const T=micTot(list,kcal),pct=(i)=>{const r=MIC[i][4];return r?T[i].v/r(p,kcal)*100:null};
+  $('fMicSum').textContent=['mg','k','fe','vc'].map(k=>{const i=MIC.findIndex(x=>x[0]===k),v=pct(i);return MIC[i][1].replace('Vitamine ','Vit. ').replace('Magnésium','Mg').replace('Potassium','K').replace('Fer','Fe')+' '+Math.round(v)+' %'}).join(' · ');
+  let g='',h='';MIC.forEach(([k,n,u,grp,r],i)=>{if(grp!==g){h+=`<h4>${grp.toUpperCase()}</h4>`;g=grp}
+    const t=T[i],ref=r?r(p,kcal):null,v=ref?t.v/ref*100:null;
+    const cls=v==null?'mid':v>=100?'ok':v>=50?'mid':'lo';
+    h+=`<div class="mr"><span>${esc(n)}${t.miss?`<small>${t.miss} aliment${t.miss>1?'s':''} sans donnée</small>`:''}</span><span class="bw">${v==null?'':`<i class="${cls}" style="width:${Math.min(100,v).toFixed(1)}%"></i>`}</span><span class="mv">${t.miss?'≥ ':''}${micFmt(t.v,u)}${ref?`<em>${Math.round(v)} % de ${micFmt(ref,u)}</em>`:''}</span></div>`});
+  $('fMicBody').innerHTML=`<div class="mic">${h}<p class="note">Repères : références nutritionnelles ANSES 2021 pour un${p.sex==='f'?'e femme':' homme'} adulte (sodium : apport satisfaisant, sans compter les pertes par la sueur à l'entraînement ; vitamine B1 : 0,1 mg par MJ mangé). « ≥ » : total minimum, certains aliments n'ont pas de valeur mesurée. Sources : Anses, table Ciqual 2025 ; Open Food Facts quand l'étiquette le précise. Les aliments créés à la main n'ont pas de micronutriments.</p></div>`}
 const tot=list=>list.reduce((t,e)=>{const q=e.g/100;t.k+=e.k*q;t.p+=e.p*q;t.c+=e.c*q;t.f+=e.f*q;return t},{k:0,p:0,c:0,f:0});
 function renderFood(){
   const dk=dkey(fDate),today=new Date();today.setHours(0,0,0,0);
@@ -1308,6 +1349,7 @@ function renderFood(){
       <div class="fcal"><b>${kc(T.k)}</b> mangées sur <b>${kc(N.target)}</b> kcal<br>Base ${kc(N.base)} + séances ${kc(N.train)}${N.spt<1?` (${Math.round(N.spt*100)} %)`:''}${N.goal?` ${N.goal<0?'−':'+'} ${kc(Math.abs(N.goal))} (objectif)`:''}${N.day.length?'<br>'+N.day.map(a=>esc(SP[a.sport].n)+' '+esc(dur(a.sec))).join(' · '):'<br>Pas de séance ce jour'}</div></div>
       <div class="macs">${[['Glucides',T.c,N.C,'--bike'],['Protéines',T.p,N.P,'--run'],['Lipides',T.f,N.F,'--str']].map(([n,v,t,col])=>`<div class="mac"><span>${n}</span><span class="bw"><i style="width:${Math.min(100,v/t*100).toFixed(1)}%;background:var(${col})"></i></span><span>${r0(v)} / ${r0(t)} g</span></div>`).join('')}</div>
       <p class="tip" style="margin-top:10px">Glucides du jour : ${(N.C/N.kg).toFixed(1).replace('.',',')} g/kg · protéines ${(N.P/N.kg).toFixed(1).replace('.',',')} g/kg</p>`}
+  renderMic(list,T.k);
   $('fMeals').innerHTML=MEALS.map((n,m)=>{const items=list.map((e,i)=>[e,i]).filter(([e])=>e.m===m),t=tot(items.map(x=>x[0]));
     return `<div class="panel meal"><div class="mh2"><h3>${n}</h3><span>${items.length?kc(t.k)+' kcal':''}</span></div>${items.map(([e,i])=>`<div class="fi"><span class="t">${esc(e.n)}<small>${r0(e.g)} g · P ${r0(e.p*e.g/100)} · G ${r0(e.c*e.g/100)} · L ${r0(e.f*e.g/100)}</small></span><b>${kc(e.k*e.g/100)}</b><button data-del="${i}" aria-label="Supprimer ${esc(e.n)}">×</button></div>`).join('')}<button class="add" data-add="${m}">+ Ajouter</button></div>`}).join('');
 }
@@ -1354,7 +1396,7 @@ $('profForm').addEventListener('submit',e=>{e.preventDefault();
 // --- feuille d'ajout ---
 let fMeal=0,cq=null,cur=null;
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-function loadCiqual(){if(!cq)cq=fetch('data/ciqual.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>a.map(x=>({n:x[0],k:x[1],p:x[2],c:x[3],f:x[4],src:'Ciqual',key:norm(x[0])}))).catch(()=>{cq=null;return []});return cq}
+function loadCiqual(){if(!cq)cq=fetch('data/ciqual.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>a.map(x=>({n:x[0],k:x[1],p:x[2],c:x[3],f:x[4],...(Array.isArray(x[5])?{mi:x[5]}:{}),src:'Ciqual',key:norm(x[0])}))).catch(()=>{cq=null;return []});return cq}
 function fRow(x,i){return `<button type="button" data-f="${i}"><span class="t">${esc(x.n)}<small>${esc(x.src)}${x.b?' · '+esc(x.b):''} · P ${x.p} · G ${x.c} · L ${x.f} /100 g</small></span><b>${kc(x.k)} kcal</b></button>`}
 let shown=[],fseq=0;
 // clé d'identité d'un aliment (code-barres sinon nom+marque)
@@ -1381,7 +1423,7 @@ async function localSearch(auto){
   const my=++fseq;const raw=$('fsQ').value.trim(),q=norm(raw);clearTimeout(oT);
   if(!q){offQ='';const m10=fdb.my.slice(0,10),i10=new Set(m10.map(fid));showList([['Mes aliments',m10],['Récents',fdb.r.filter(x=>!i10.has(fid(x))).slice(0,15)]],'Tape un aliment (ex. « riz cuit », « Red Bull ») ou scanne un code-barres. Introuvable ? « Créer un aliment ».');return}
   const all=await loadCiqual(),tk=q.split(/[^a-z0-9%]+/).filter(Boolean),sq=squash(raw);if(my!==fseq)return;
-  const res=all.filter(x=>match(x,tk,sq)).map(x=>({x,s:(x.key.startsWith(tk[0])?0:10)+x.key.length/20+(x.key.includes('cru')||x.key.includes('cuit')?0:1)})).sort((a,b)=>a.s-b.s).slice(0,40).map(o=>o.x);
+  const res=all.filter(x=>match(x,tk,sq)).map(x=>({x,s:(x.key.startsWith(tk[0])?0:10)+(x.key.startsWith(tk[0]+',')?0:3)+x.key.length/20+(x.key.includes('cru')||x.key.includes('cuit')?0:1)})).sort((a,b)=>a.s-b.s).slice(0,40).map(o=>o.x);
   const mine=fdb.my.filter(x=>match(x,tk,sq)).slice(0,10),ids=new Set(mine.map(fid));
   const rec=fdb.r.filter(x=>!ids.has(fid(x))&&match(x,tk,sq)).slice(0,5);
   const draw=()=>{const om=offQ===q&&offRes?offRes.filter(x=>!ids.has(fid(x))):[];
@@ -1399,7 +1441,7 @@ const OFF='https://world.openfoodfacts.org',OFF_F='code,product_name,product_nam
 function fromOff(p){if(!p)return null;const n=p.nutriments||{},num=v=>{const x=+v;return isFinite(x)&&x>=0?Math.round(x*10)/10:0};
   let k=+n['energy-kcal_100g'];if(!(k>=0)||n['energy-kcal_100g']==null){const kj=+n['energy-kj_100g']||+n.energy_100g;k=kj>0?kj/4.184:NaN}
   const name=String(p.product_name_fr||p.product_name||'').trim();if(!name||!(k>=0))return null;
-  return {n:name.slice(0,120),b:String(p.brands||'').split(',')[0].trim().slice(0,40),k:Math.round(k),p:num(n.proteins_100g),c:num(n.carbohydrates_100g),f:num(n.fat_100g),src:'Open Food Facts',sv:+p.serving_quantity>0?Math.round(+p.serving_quantity):0,code:String(p.code||'')}}
+  const mi=offMic(n);return {n:name.slice(0,120),b:String(p.brands||'').split(',')[0].trim().slice(0,40),k:Math.round(k),p:num(n.proteins_100g),c:num(n.carbohydrates_100g),f:num(n.fat_100g),...(mi?{mi}:{}),src:'Open Food Facts',sv:+p.serving_quantity>0?Math.round(+p.serving_quantity):0,code:String(p.code||'')}}
 // via ton serveur si la synchro est configurée (Safari bloque l'appel direct), sinon direct
 // Search-a-licious : moteur de recherche officiel d'Open Food Facts (l'ancienne recherche exige désormais un compte)
 const OFF_S='https://search.openfoodfacts.org';
@@ -1495,7 +1537,7 @@ $('fsPhoto').addEventListener('change',async()=>{const f=$('fsPhoto').files&&$('
 $('fsCamStop').addEventListener('click',()=>{stopCam();$('fsCam').hidden=true});
 $('fsCodeGo').addEventListener('click',()=>byCode($('fsCode').value));
 // « Mes aliments » : aliments créés + produits du commerce déjà choisis (retrouvés hors ligne, synchronisés)
-function mySave(x){const i=fid(x);fdb.my=[{n:x.n,b:x.b||'',k:x.k,p:x.p,c:x.c,f:x.f,sv:x.sv||0,code:x.code||'',src:x.src},...fdb.my.filter(y=>fid(y)!==i)].slice(0,500);fdb.mu=Date.now();fStore();userPushSoon()}
+function mySave(x){const i=fid(x);fdb.my=[{n:x.n,b:x.b||'',k:x.k,p:x.p,c:x.c,f:x.f,...(x.mi?{mi:x.mi}:{}),sv:x.sv||0,code:x.code||'',src:x.src},...fdb.my.filter(y=>fid(y)!==i)].slice(0,500);fdb.mu=Date.now();fStore();userPushSoon()}
 const r1=x=>Math.round(x*10)/10;
 function fView(v){$('fsSearch').hidden=v!=='s';$('fsQty').hidden=v!=='q';$('fsNew').hidden=v!=='n'}
 $('fsNewBtn').addEventListener('click',()=>{stopCam();$('fsCam').hidden=true;$('fsNew').reset();$('fnMsg').textContent='';$('fnN').value=$('fsQ').value.trim().slice(0,80);fView('n');$(($('fnN').value?'fnK':'fnN')).focus()});
@@ -1512,7 +1554,7 @@ function openFood(m){fMeal=m;
   $('fSheet').showModal?$('fSheet').showModal():$('fSheet').setAttribute('open','');}
 $('fsMeal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fMeal=+b.dataset.m;for(const x of $('fsMeal').children)x.setAttribute('aria-pressed',x===b)});
 $('fsRes').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)pick(shown[+b.dataset.f])});
-function pick(x){if(!x)return;cur=x;fView('q');$('fqDel').hidden=!fdb.my.some(y=>fid(y)===fid(x));
+function pick(x){if(!x)return;if(!x.mi&&x.src==='Ciqual'&&cq)cq.then(a=>{const m=a.find(y=>y.n===x.n&&y.mi);if(m&&cur===x)x.mi=m.mi});cur=x;fView('q');$('fqDel').hidden=!fdb.my.some(y=>fid(y)===fid(x));
   $('fqName').textContent=x.n;$('fqSub').textContent=`${x.src}${x.b?' · '+x.b:''} · ${kc(x.k)} kcal / 100 g`;
   const pre=[...new Set([x.sv,50,100,150,200,250].filter(Boolean))];$('fqG').value=x.lastG||x.sv||100;
   $('fqPre').innerHTML=pre.map(g=>`<button type="button" data-g="${g}">${g} g${g===x.sv?' (portion)':''}</button>`).join('');qtyPrev()}
@@ -1522,7 +1564,7 @@ $('fqG').addEventListener('input',qtyPrev);
 $('fqPre').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){$('fqG').value=b.dataset.g;qtyPrev()}});
 $('fqBack').addEventListener('click',()=>fView('s'));
 $('fqAdd').addEventListener('click',()=>{const g=+String($('fqG').value).replace(',','.');if(!(g>0&&g<=3000))return;const x=cur,dk=dkey(fDate);
-  (fdb.d[dk]=fdb.d[dk]||[]).push({m:fMeal,n:x.n,g:Math.round(g),k:x.k,p:x.p,c:x.c,f:x.f,src:x.src});
+  (fdb.d[dk]=fdb.d[dk]||[]).push({m:fMeal,n:x.n,g:Math.round(g),k:x.k,p:x.p,c:x.c,f:x.f,...(x.mi?{mi:x.mi}:{}),src:x.src});
   fdb.r=[{...x,lastG:Math.round(g),key:undefined},...fdb.r.filter(r=>r.n!==x.n)].slice(0,30);if(x.src==='Open Food Facts')mySave(x);fSave(dk,true);$('fSheet').close();renderFood();msg(`${x.n} ajouté (${kc(x.k*g/100)} kcal).`)});
 $('fsClose').addEventListener('click',()=>$('fSheet').close());
 $('fSheet').addEventListener('close',stopCam);
