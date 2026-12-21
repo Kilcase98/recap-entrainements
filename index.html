@@ -1305,9 +1305,12 @@ function trainKcal(a,kg){
 function needs(dk){
   const p=prof();if(!p)return null;
   const bmr=10*p.kg+6.25*p.cm-5*p.age+(p.sex==='f'?-161:5),base=bmr*p.act;
-  const spt=p.spt>0&&p.spt<=1?p.spt:0.75,day=acts.filter(a=>dkey(new Date(a.start))===dk&&!isDemo),train=day.reduce((t,a)=>t+trainKcal(a,p.kg),0)*spt;
+  let day=acts.filter(a=>dkey(new Date(a.start))===dk&&!isDemo),fut=false;
+  // jour à venir : dépense estimée d'après les séances du programme
+  if(!day.length&&dk>dkey(new Date())&&plan){day=dayPlan(dk).filter(x=>x.min>0).map(x=>({sport:x.sp,sec:x.min*60,km:+x.km||0}));fut=day.length>0}
+  const spt=p.spt>0&&p.spt<=1?p.spt:0.75,train=day.reduce((t,a)=>t+trainKcal(a,p.kg),0)*spt;
   const target=Math.max(1200,base+train+p.goal),P=1.8*p.kg,F=Math.max(0.8*p.kg,target*0.25/9),C=Math.max(0,(target-P*4-F*9)/4);
-  return {bmr,base,train,spt,day,target,P,F,C,goal:p.goal,kg:p.kg};
+  return {bmr,base,train,spt,day,fut,target,P,F,C,goal:p.goal,kg:p.kg};
 }
 // ---------- Micronutriments (Ciqual 2025 ANSES ; Open Food Facts quand renseigné) ----------
 // repères ANSES 2021 adultes (RNP ou AS) ; b1 : 0,1 mg par MJ consommé ; fibres : 30 g/j ; sodium : AS 1500 mg (hors pertes de sueur)
@@ -1342,13 +1345,13 @@ function renderMic(list,kcal){const p=prof()||{sex:'h',age:30},box=$('fMic');
 const tot=list=>list.reduce((t,e)=>{const q=e.g/100;t.k+=e.k*q;t.p+=e.p*q;t.c+=e.c*q;t.f+=e.f*q;return t},{k:0,p:0,c:0,f:0});
 function renderFood(){
   const dk=dkey(fDate),today=new Date();today.setHours(0,0,0,0);
-  $('fDay').textContent=(dk===dkey(today)?"Aujourd'hui · ":'')+fDate.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-  $('fNext').disabled=fDate>=today;
+  $('fDay').textContent=(dk===dkey(today)?"Aujourd'hui · ":fDate>today?'Prévu · ':'')+fDate.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const lim=new Date(today);lim.setDate(lim.getDate()+14);$('fNext').disabled=fDate>=lim;
   const list=fdb.d[dk]||[],T=tot(list),N=needs(dk);
   $('fNoProf').hidden=!!N;$('fSum').hidden=!N;
   if(N){const left=N.target-T.k,f=Math.min(1,T.k/N.target),r=44,c=2*Math.PI*r;
     $('fSum').innerHTML=`<div class="ftop"><div class="fring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="9"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${left<0?'var(--down)':'var(--acc2)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}"/></svg><div class="in"><div class="num">${kc(Math.abs(left))}</div><span>${left>=0?'kcal restantes':'kcal en trop'}</span></div></div>
-      <div class="fcal"><b>${kc(T.k)}</b> mangées sur <b>${kc(N.target)}</b> kcal<br>Base ${kc(N.base)} + séances ${kc(N.train)}${N.spt<1?` (${Math.round(N.spt*100)} %)`:''}${N.goal?` ${N.goal<0?'−':'+'} ${kc(Math.abs(N.goal))} (objectif)`:''}${N.day.length?'<br>'+N.day.map(a=>esc(SP[a.sport].n)+' '+esc(dur(a.sec))).join(' · '):'<br>Pas de séance ce jour'}</div></div>
+      <div class="fcal"><b>${kc(T.k)}</b> mangées sur <b>${kc(N.target)}</b> kcal<br>Base ${kc(N.base)} + séances ${kc(N.train)}${N.spt<1?` (${Math.round(N.spt*100)} %)`:''}${N.goal?` ${N.goal<0?'−':'+'} ${kc(Math.abs(N.goal))} (objectif)`:''}${N.day.length?'<br>'+(N.fut?'Programme : ':'')+N.day.map(a=>esc(SP[a.sport].n)+' '+esc(dur(a.sec))).join(' · '):'<br>Pas de séance ce jour'}</div></div>
       <div class="macs">${[['Glucides',T.c,N.C,'--bike'],['Protéines',T.p,N.P,'--run'],['Lipides',T.f,N.F,'--str']].map(([n,v,t,col])=>`<div class="mac"><span>${n}</span><span class="bw"><i style="width:${Math.min(100,v/t*100).toFixed(1)}%;background:var(${col})"></i></span><span>${r0(v)} / ${r0(t)} g</span></div>`).join('')}</div>
       <p class="tip" style="margin-top:10px">Glucides du jour : ${(N.C/N.kg).toFixed(1).replace('.',',')} g/kg · protéines ${(N.P/N.kg).toFixed(1).replace('.',',')} g/kg</p>`}
   renderMic(list,T.k);
