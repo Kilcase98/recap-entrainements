@@ -1396,7 +1396,7 @@ $('profForm').addEventListener('submit',e=>{e.preventDefault();
 // --- feuille d'ajout ---
 let fMeal=0,cq=null,cur=null;
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-function loadCiqual(){if(!cq)cq=fetch('data/ciqual.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>a.map(x=>({n:x[0],k:x[1],p:x[2],c:x[3],f:x[4],...(Array.isArray(x[5])?{mi:x[5]}:{}),src:'Ciqual',key:norm(x[0])}))).catch(()=>{cq=null;return []});return cq}
+function loadCiqual(){if(!cq)cq=fetch('data/ciqual.json?v=2025-11').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>a.map(x=>({n:x[0],k:x[1],p:x[2],c:x[3],f:x[4],...(Array.isArray(x[5])?{mi:x[5]}:{}),src:'Ciqual',key:norm(x[0])}))).catch(()=>{cq=null;return []});return cq}
 function fRow(x,i){return `<button type="button" data-f="${i}"><span class="t">${esc(x.n)}<small>${esc(x.src)}${x.b?' · '+esc(x.b):''} · P ${x.p} · G ${x.c} · L ${x.f} /100 g</small></span><b>${kc(x.k)} kcal</b></button>`}
 let shown=[],fseq=0;
 // clé d'identité d'un aliment (code-barres sinon nom+marque)
