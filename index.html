@@ -323,6 +323,7 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
 #fMic summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}#fMic summary::-webkit-details-marker{display:none}
 #fMic .mt{font-weight:700;font-size:16px}#fMic .ms{flex:1;text-align:right;font:500 12px "JetBrains Mono",monospace;color:var(--soft);white-space:normal}
 #fMic .chev{width:9px;height:9px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);transition:transform .2s;flex:none;margin:0 4px 4px}#fMic[open] .chev{transform:rotate(225deg);margin-bottom:-4px}
+.fqmic{margin:10px 0;font-size:13px;color:var(--soft)}.fqmic .row{margin-top:6px}.fqmic input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--ink)}.fqmic .fslist{max-height:30vh}.fqmic .lnk{min-height:32px;padding:0 10px;margin-left:6px;font-size:12.5px}
 .mic h4{margin:14px 0 6px;font:600 12px "JetBrains Mono",monospace;color:var(--faint);letter-spacing:.04em}
 .mic .mr{display:grid;grid-template-columns:minmax(0,1fr) 56px 128px;gap:10px;align-items:center;font-size:13.5px;font-variant-numeric:tabular-nums;padding:4px 0}
 .mic .mr small{display:block;color:var(--faint);font-size:11px}
@@ -539,6 +540,7 @@ a.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;p
     <div class="fsrow"><input id="fqG" type="number" inputmode="decimal" min="1" max="3000" step="1"><span class="unit">g</span></div>
     <div class="chips" id="fqPre"></div>
     <div class="shgrid" id="fqMac"></div>
+    <div id="fqMic" class="fqmic"></div>
     <div class="row"><button type="button" id="fqBack">Retour</button><button type="button" class="pri" id="fqAdd" style="flex:1">Ajouter</button></div>
     <button type="button" id="fqDel" class="wide danger" hidden>Retirer de mes aliments</button>
   </div>
@@ -1336,7 +1338,7 @@ function renderMic(list,kcal){const p=prof()||{sex:'h',age:30},box=$('fMic');
     const t=T[i],ref=r?r(p,kcal):null,v=ref?t.v/ref*100:null;
     const cls=v==null?'mid':v>=100?'ok':v>=50?'mid':'lo';
     h+=`<div class="mr"><span>${esc(n)}${t.miss?`<small>${t.miss} aliment${t.miss>1?'s':''} sans donnée</small>`:''}</span><span class="bw">${v==null?'':`<i class="${cls}" style="width:${Math.min(100,v).toFixed(1)}%"></i>`}</span><span class="mv">${t.miss?'≥ ':''}${micFmt(t.v,u)}${ref?`<em>${Math.round(v)} % de ${micFmt(ref,u)}</em>`:''}</span></div>`});
-  $('fMicBody').innerHTML=`<div class="mic">${h}<p class="note">Repères : références nutritionnelles ANSES 2021 pour un${p.sex==='f'?'e femme':' homme'} adulte (sodium : apport satisfaisant, sans compter les pertes par la sueur à l'entraînement ; vitamine B1 : 0,1 mg par MJ mangé). « ≥ » : total minimum, certains aliments n'ont pas de valeur mesurée. Sources : Anses, table Ciqual 2025 ; Open Food Facts quand l'étiquette le précise. Les aliments créés à la main n'ont pas de micronutriments.</p></div>`}
+  $('fMicBody').innerHTML=`<div class="mic">${h}<p class="note">Repères : références nutritionnelles ANSES 2021 pour un${p.sex==='f'?'e femme':' homme'} adulte (sodium : apport satisfaisant, sans compter les pertes par la sueur à l'entraînement ; vitamine B1 : 0,1 mg par MJ mangé). « ≥ » : total minimum, certains aliments n'ont pas de valeur mesurée. Sources : Anses, table Ciqual 2025 ; Open Food Facts quand l'étiquette le précise. Produit sans ces valeurs (étiquette, aliment créé) : touche-le dans la recherche puis « Prendre ceux d'un aliment Ciqual équivalent ». Dans Ciqual, une valeur « &lt; x » (sous le seuil de mesure) est comptée x/2.</p></div>`}
 const tot=list=>list.reduce((t,e)=>{const q=e.g/100;t.k+=e.k*q;t.p+=e.p*q;t.c+=e.c*q;t.f+=e.f*q;return t},{k:0,p:0,c:0,f:0});
 function renderFood(){
   const dk=dkey(fDate),today=new Date();today.setHours(0,0,0,0);
@@ -1396,7 +1398,7 @@ $('profForm').addEventListener('submit',e=>{e.preventDefault();
 // --- feuille d'ajout ---
 let fMeal=0,cq=null,cur=null;
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-function loadCiqual(){if(!cq)cq=fetch('data/ciqual.json?v=2025-11').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>a.map(x=>({n:x[0],k:x[1],p:x[2],c:x[3],f:x[4],...(Array.isArray(x[5])?{mi:x[5]}:{}),src:'Ciqual',key:norm(x[0])}))).catch(()=>{cq=null;return []});return cq}
+function loadCiqual(){if(!cq)cq=fetch('data/ciqual.json?v=2025-11b').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>a.map(x=>({n:x[0],k:x[1],p:x[2],c:x[3],f:x[4],...(Array.isArray(x[5])?{mi:x[5]}:{}),src:'Ciqual',key:norm(x[0])}))).catch(()=>{cq=null;return []});return cq}
 function fRow(x,i){return `<button type="button" data-f="${i}"><span class="t">${esc(x.n)}<small>${esc(x.src)}${x.b?' · '+esc(x.b):''} · P ${x.p} · G ${x.c} · L ${x.f} /100 g</small></span><b>${kc(x.k)} kcal</b></button>`}
 let shown=[],fseq=0;
 // clé d'identité d'un aliment (code-barres sinon nom+marque)
@@ -1537,7 +1539,7 @@ $('fsPhoto').addEventListener('change',async()=>{const f=$('fsPhoto').files&&$('
 $('fsCamStop').addEventListener('click',()=>{stopCam();$('fsCam').hidden=true});
 $('fsCodeGo').addEventListener('click',()=>byCode($('fsCode').value));
 // « Mes aliments » : aliments créés + produits du commerce déjà choisis (retrouvés hors ligne, synchronisés)
-function mySave(x){const i=fid(x);fdb.my=[{n:x.n,b:x.b||'',k:x.k,p:x.p,c:x.c,f:x.f,...(x.mi?{mi:x.mi}:{}),sv:x.sv||0,code:x.code||'',src:x.src},...fdb.my.filter(y=>fid(y)!==i)].slice(0,500);fdb.mu=Date.now();fStore();userPushSoon()}
+function mySave(x){const i=fid(x);fdb.my=[{n:x.n,b:x.b||'',k:x.k,p:x.p,c:x.c,f:x.f,...(x.mi?{mi:x.mi}:{}),...(x.ml?{ml:x.ml}:{}),sv:x.sv||0,code:x.code||'',src:x.src},...fdb.my.filter(y=>fid(y)!==i)].slice(0,500);fdb.mu=Date.now();fStore();userPushSoon()}
 const r1=x=>Math.round(x*10)/10;
 function fView(v){$('fsSearch').hidden=v!=='s';$('fsQty').hidden=v!=='q';$('fsNew').hidden=v!=='n'}
 $('fsNewBtn').addEventListener('click',()=>{stopCam();$('fsCam').hidden=true;$('fsNew').reset();$('fnMsg').textContent='';$('fnN').value=$('fsQ').value.trim().slice(0,80);fView('n');$(($('fnN').value?'fnK':'fnN')).focus()});
@@ -1547,6 +1549,22 @@ $('fsNew').addEventListener('submit',e=>{e.preventDefault();const v=id=>{const t
   if(!x.n){$('fnMsg').textContent='Donne un nom.';return}
   if(!(x.k>=0&&x.k<=950)||[x.c,x.p,x.f].some(g=>!(g>=0&&g<=100))||x.c+x.p+x.f>100.5||!(x.sv>=0&&x.sv<=3000)){$('fnMsg').textContent='Valeurs incohérentes (pour 100 g : kcal ≤ 950, glucides + protéines + lipides ≤ 100 g).';return}
   mySave(x);pick(x)});
+// aliment sans vitamines/minéraux (étiquette, aliment perso) : on peut reprendre ceux d'un aliment Ciqual équivalent
+function micLinkUI(open){const x=cur,b=$('fqMic');if(!x)return;
+  if(x.src==='Ciqual'){b.innerHTML='';return}
+  if(!open){b.innerHTML=x.mi?`Vitamines et minéraux : ${x.ml?'d\'après Ciqual « '+esc(x.ml)+' »':'d\'après l\'étiquette'} <button type="button" data-ml="1" class="lnk">Changer</button>`:`Pas de vitamines ni de minéraux sur cette fiche.<div class="row"><button type="button" data-ml="1" class="wide">Prendre ceux d'un aliment Ciqual équivalent</button></div>`;return}
+  b.innerHTML=`<div class="row"><input id="fqMlQ" type="search" placeholder="ex. boeuf filet, riz complet cuit…" autocomplete="off" enterkeyhint="search"></div><div id="fqMlRes" class="fslist"></div>`;
+  const q=$('fqMlQ');q.value=x.n.split(/[,(]/)[0].slice(0,40);q.focus();q.addEventListener('input',mlSearch);mlSearch()}
+let mlShown=[];
+async function mlSearch(){const raw=$('fqMlQ').value.trim(),q=norm(raw);const all=await loadCiqual();if(!$('fqMlQ')||norm($('fqMlQ').value.trim())!==q)return;
+  const tk=q.split(/[^a-z0-9%]+/).filter(Boolean),sq=squash(raw);
+  mlShown=tk.length?all.filter(y=>y.mi&&match(y,tk,sq)).map(y=>({y,s:(y.key.startsWith(tk[0])?0:10)+(y.key.startsWith(tk[0]+',')?0:3)+y.key.length/20})).sort((a,b)=>a.s-b.s).slice(0,12).map(o=>o.y):[];
+  $('fqMlRes').innerHTML=mlShown.length?mlShown.map((y,i)=>`<button type="button" data-mlp="${i}"><span class="t">${esc(y.n)}<small>Fer ${y.mi[2]??'–'} mg · Mg ${y.mi[0]??'–'} mg · K ${y.mi[1]??'–'} mg /100 g</small></span><b>${kc(y.k)} kcal</b></button>`).join(''):'<p class="note">Aucun aliment Ciqual trouvé. Essaie un mot plus simple (ex. « boeuf »).</p>'}
+$('fqMic').addEventListener('click',e=>{const b=e.target.closest('[data-mlp]');if(!b){if(e.target.closest('[data-ml]'))micLinkUI(true);return}const y=mlShown[+b.dataset.mlp],x=cur;
+  x.mi=y.mi;x.ml=y.n;mySave(x);
+  // rattrape les entrées déjà notées de cet aliment
+  let n=0;for(const dk in fdb.d){let ch=false;for(const e2 of fdb.d[dk])if(e2.n===x.n&&e2.src===x.src&&(!e2.mi||e2.ml)){e2.mi=y.mi;e2.ml=y.n;ch=true;n++}if(ch)fdb.u[dk]=Date.now()}
+  fStore();userPushSoon();micLinkUI();renderFood();msg(`Vitamines et minéraux de « ${y.n} » utilisés${n?' (et appliqués à '+n+' entrée'+(n>1?'s':'')+' déjà notée'+(n>1?'s':'')+')':''}.`)});
 $('fqDel').addEventListener('click',()=>{const i=fid(cur);fdb.my=fdb.my.filter(y=>fid(y)!==i);fdb.mu=Date.now();fStore();userPushSoon();msg(cur.n+' retiré de tes aliments.');fView('s');localSearch(false)});
 function openFood(m){fMeal=m;
   $('fsMeal').innerHTML=MEALS.map((n,i)=>`<button type="button" data-m="${i}" aria-pressed="${i===m}">${n}</button>`).join('');
@@ -1554,7 +1572,8 @@ function openFood(m){fMeal=m;
   $('fSheet').showModal?$('fSheet').showModal():$('fSheet').setAttribute('open','');}
 $('fsMeal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fMeal=+b.dataset.m;for(const x of $('fsMeal').children)x.setAttribute('aria-pressed',x===b)});
 $('fsRes').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)pick(shown[+b.dataset.f])});
-function pick(x){if(!x)return;if(!x.mi&&x.src==='Ciqual'&&cq)cq.then(a=>{const m=a.find(y=>y.n===x.n&&y.mi);if(m&&cur===x)x.mi=m.mi});cur=x;fView('q');$('fqDel').hidden=!fdb.my.some(y=>fid(y)===fid(x));
+function pick(x){if(!x)return;if(!x.mi&&x.src!=='Ciqual'){const m=fdb.my.find(y=>fid(y)===fid(x)&&y.mi);if(m)x={...x,mi:m.mi,ml:m.ml}}
+  if(!x.mi&&x.src==='Ciqual'&&cq)cq.then(a=>{const m=a.find(y=>y.n===x.n&&y.mi);if(m&&cur===x){x.mi=m.mi;micLinkUI()}});cur=x;setTimeout(()=>micLinkUI(),0);fView('q');$('fqDel').hidden=!fdb.my.some(y=>fid(y)===fid(x));
   $('fqName').textContent=x.n;$('fqSub').textContent=`${x.src}${x.b?' · '+x.b:''} · ${kc(x.k)} kcal / 100 g`;
   const pre=[...new Set([x.sv,50,100,150,200,250].filter(Boolean))];$('fqG').value=x.lastG||x.sv||100;
   $('fqPre').innerHTML=pre.map(g=>`<button type="button" data-g="${g}">${g} g${g===x.sv?' (portion)':''}</button>`).join('');qtyPrev()}
@@ -1564,7 +1583,7 @@ $('fqG').addEventListener('input',qtyPrev);
 $('fqPre').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){$('fqG').value=b.dataset.g;qtyPrev()}});
 $('fqBack').addEventListener('click',()=>fView('s'));
 $('fqAdd').addEventListener('click',()=>{const g=+String($('fqG').value).replace(',','.');if(!(g>0&&g<=3000))return;const x=cur,dk=dkey(fDate);
-  (fdb.d[dk]=fdb.d[dk]||[]).push({m:fMeal,n:x.n,g:Math.round(g),k:x.k,p:x.p,c:x.c,f:x.f,...(x.mi?{mi:x.mi}:{}),src:x.src});
+  (fdb.d[dk]=fdb.d[dk]||[]).push({m:fMeal,n:x.n,g:Math.round(g),k:x.k,p:x.p,c:x.c,f:x.f,...(x.mi?{mi:x.mi}:{}),...(x.ml?{ml:x.ml}:{}),src:x.src});
   fdb.r=[{...x,lastG:Math.round(g),key:undefined},...fdb.r.filter(r=>r.n!==x.n)].slice(0,30);if(x.src==='Open Food Facts')mySave(x);fSave(dk,true);$('fSheet').close();renderFood();msg(`${x.n} ajouté (${kc(x.k*g/100)} kcal).`)});
 $('fsClose').addEventListener('click',()=>$('fSheet').close());
 $('fSheet').addEventListener('close',stopCam);
